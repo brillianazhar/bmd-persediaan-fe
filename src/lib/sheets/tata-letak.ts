@@ -1,0 +1,26 @@
+// ===== Tata letak sheet (indeks kolom 0-based: A=0, B=1, ...) =====
+// PEMBELIAN: B kode rek, C nama, E satuan, F kode sub, G nama sub,
+//   saldo awal H jumlah / I harga / J total,
+//   bulan m: jumlah 10+3m, harga 11+3m, total 12+3m (K sampai AT)
+// PENGELUARAN: bulan m: jumlah 9+2m, harga di kolom I
+export const PEM = {
+  first: 6,
+  last: 500,
+  awalQty: 7, // H
+  awalHrg: 8, // I
+  qty: (m: number) => 10 + 3 * m,
+  hrg: (m: number) => 11 + 3 * m,
+};
+export const PEM_RANGE = `PEMBELIAN!A${PEM.first}:AT${PEM.last}`;
+
+export const KEL = {
+  first: 7,
+  last: 517,
+  hrg: 8, // I
+  qty: (m: number) => 9 + 2 * m,
+};
+export const KEL_RANGE = `PENGELUARAN!A${KEL.first}:AJ${KEL.last}`;
+
+export const LAP_FIRST = 16;
+export const LAP_SCAN_LAST = 400;
+export const RANGE_LAP = `'Lap Pengadaan'!B${LAP_FIRST}:U${LAP_SCAN_LAST}`;
