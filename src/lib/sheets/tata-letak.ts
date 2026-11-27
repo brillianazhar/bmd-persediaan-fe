@@ -7,11 +7,14 @@ export const PEM = {
   first: 6,
   last: 500,
   awalQty: 7, // H
-  awalHrg: 8, // I
-  qty: (m: number) => 10 + 3 * m,
-  hrg: (m: number) => 11 + 3 * m,
+  awalHrg: 8, // I (harga saldo awal)
+  awalTot: 9, // J
+  qty: (m: number) => 10 + 3 * m, // K, N, ... AR
+  hrg: (m: number) => 11 + 3 * m, // L, O, ... AS (total = hrg + 1: M, P, ... AT)
+  totalJml: 46, // AU
+  harga: 47, // AV (harga satuan)
 };
-export const PEM_RANGE = `PEMBELIAN!A${PEM.first}:AT${PEM.last}`;
+export const PEM_RANGE = `PEMBELIAN!A${PEM.first}:AV${PEM.last}`;
 
 export const KEL = {
   first: 7,

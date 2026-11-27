@@ -10,7 +10,7 @@ import axios from "axios";
 
 const MENU = [
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/saldo-awal", label: "Saldo Awal" },
+  // { href: "/saldo-awal", label: "Saldo Awal" },
   { href: "/pengadaan", label: "Pengadaan" },
   { href: "/pembelian", label: "Pembelian" },
   { href: "/pengeluaran", label: "Pengeluaran" },

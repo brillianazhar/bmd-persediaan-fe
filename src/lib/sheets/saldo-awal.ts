@@ -52,13 +52,6 @@ export const mapSaldo = (x: Baris, baris: number) => {
   };
 };
 
-export async function listSaldoAwal(id: string) {
-  const rows = await bacaPembelian(id);
-  return rows
-    .map((x, i) => mapSaldo(x, PEM.first + i))
-    .filter((o) => o.kodeRek && (o.jumlah > 0 || o.harga > 0));
-}
-
 function cekSaldo(m: Master, s: SaldoAwal) {
   const sub = m.sub.find((x) => x.kode === s.kodeSub);
   if (!sub) throw new Error("Sub Kegiatan tidak ada di daftar master");

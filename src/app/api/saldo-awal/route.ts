@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { resolveBagian } from "@/lib/auth";
 import {
-  listSaldoAwal,
+  // listSaldoAwal,
   addSaldoAwal,
   editSaldoAwal,
   deleteSaldoAwal,
@@ -16,15 +16,15 @@ const ref = (b: { baris?: unknown; sidik?: unknown }) => {
   return { baris: b.baris as number, sidik: b.sidik };
 };
 
-export async function GET(req: Request) {
-  const c = await resolveBagian(new URL(req.url).searchParams.get("bagian"));
-  if (!c) return tolak();
-  try {
-    return NextResponse.json(await listSaldoAwal(c.b.sheetId));
-  } catch (e) {
-    return galat(e);
-  }
-}
+// export async function GET(req: Request) {
+//   const c = await resolveBagian(new URL(req.url).searchParams.get("bagian"));
+//   if (!c) return tolak();
+//   try {
+//     return NextResponse.json(await listSaldoAwal(c.b.sheetId));
+//   } catch (e) {
+//     return galat(e);
+//   }
+// }
 
 export async function POST(req: Request) {
   const c = await resolveBagian(new URL(req.url).searchParams.get("bagian"));

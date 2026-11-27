@@ -25,6 +25,9 @@ export const hargaBaris = (x: Baris) =>
     .map((c) => num(x[c]))
     .find((v) => v > 0) ?? 0;
 
+export const hargaAcuan = (x: Baris) =>
+  num(x[PEM.harga]) > 0 ? num(x[PEM.harga]) : hargaBaris(x);
+
 export const cari = (rows: Baris[], k: KunciRow) =>
   rows.findIndex(
     (x) =>
@@ -32,7 +35,7 @@ export const cari = (rows: Baris[], k: KunciRow) =>
       norm(x[2]) === norm(k.spesifikasi) &&
       norm(x[5]) === norm(k.kodeSub) &&
       norm(x[6]) === norm(k.namaSub) &&
-      eq(hargaBaris(x), k.price),
+      eq(hargaAcuan(x), k.price),
   );
 
 // Apakah baris ini berisi data pengadaan (bulan Jan-Des)?
