@@ -336,11 +336,11 @@ export default function Pembelian() {
                 <Table.Column className="text-center">
                   Aksi Saldo Awal
                 </Table.Column>
-                <Table.Column className="text-center">
+                {/* <Table.Column className="text-center">
                   Kode Sub Kegiatan
-                </Table.Column>
+                </Table.Column> */}
                 <Table.Column className="text-center">
-                  Nama Sub Kegiatan
+                  Sub Kegiatan
                 </Table.Column>
                 <Table.Column className="text-center">
                   Kode Rekening
@@ -383,7 +383,7 @@ export default function Pembelian() {
                       <div className="flex gap-1">
                         {
                           r.saldoAwal && (
-                            <>
+                            <div className="flex flex-col">
                               <Button
                                 size="sm"
                                 variant="ghost"
@@ -400,7 +400,7 @@ export default function Pembelian() {
                               >
                                 <Trash className="size-4 text-red-600" />
                               </Button>
-                            </>
+                            </div>
                           )
                           // : (
                           //   <Button
@@ -414,9 +414,9 @@ export default function Pembelian() {
                         }
                       </div>
                     </Table.Cell>
-                    <Table.Cell className="whitespace-nowrap">
+                    {/* <Table.Cell className="whitespace-nowrap">
                       {r.kodeSub}
-                    </Table.Cell>
+                    </Table.Cell> */}
                     <Table.Cell>{r.namaSub}</Table.Cell>
                     <Table.Cell className="whitespace-nowrap">
                       {r.kodeRek}

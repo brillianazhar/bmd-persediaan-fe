@@ -2,8 +2,8 @@ import FormLogin from "@/components/login/FormLogin";
 
 export default function Login() {
   return (
-    <main className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
-      <section className="hidden flex-col justify-between bg-accent p-12 text-accent-foreground lg:flex">
+    <main className="h-screen w-screen overflow-hidden flex items-center justify-center">
+      {/* <section className="hidden flex-col justify-between bg-accent p-12 text-accent-foreground lg:flex">
         <p className="text-sm opacity-80">Sekretariat Daerah Kota Semarang</p>
         <div>
           <h1 className="max-w-md text-4xl font-semibold leading-tight">
@@ -17,7 +17,7 @@ export default function Login() {
         <p className="text-xs opacity-60">
           Akun disiapkan oleh Bagian Keuangan.
         </p>
-      </section>
+      </section> */}
       <FormLogin />
     </main>
   );

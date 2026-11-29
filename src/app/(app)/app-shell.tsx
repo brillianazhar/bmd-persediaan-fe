@@ -3,24 +3,58 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { Button, ListBox, Select } from "@heroui/react";
+import { Button, ListBox, Select, Separator } from "@heroui/react";
 import { api, errMsg } from "@/lib/api";
 import { UserProfile } from "@/type/layoutType";
 import axios from "axios";
+import {
+  Boxes,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardPlus,
+  LayoutDashboard,
+  LayoutGrid,
+  LogOut,
+  PackageMinus,
+  PackagePlus,
+  SandwichIcon,
+  Sun,
+} from "lucide-react";
 
 const MENU = [
-  { href: "/dashboard", label: "Dashboard" },
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: <LayoutGrid className="size-4" />,
+  },
   // { href: "/saldo-awal", label: "Saldo Awal" },
-  { href: "/pengadaan", label: "Pengadaan" },
-  { href: "/pembelian", label: "Pembelian" },
-  { href: "/pengeluaran", label: "Pengeluaran" },
-  { href: "/stock-opname", label: "Stock Opname" },
+  {
+    href: "/pengadaan",
+    label: "Pengadaan",
+    icon: <ClipboardPlus className="size-4" />,
+  },
+  {
+    href: "/pembelian",
+    label: "Pembelian",
+    icon: <PackagePlus className="size-4" />,
+  },
+  {
+    href: "/pengeluaran",
+    label: "Pengeluaran",
+    icon: <PackageMinus className="size-4" />,
+  },
+  {
+    href: "/stock-opname",
+    label: "Stock Opname",
+    icon: <Boxes className="size-4" />,
+  },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [me, setMe] = useState<UserProfile | null>(null);
   const [err, setErr] = useState("");
+  const [minimize, setMinimize] = useState<boolean>(false);
   useEffect(() => {
     api
       .get<UserProfile>("/me")
@@ -35,62 +69,114 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen">
-      <aside className="flex gap-6 border-r border-border bg-surface p-5">
-        <div>
-          <p className="text-lg font-semibold text-accent">SIM Persediaan</p>
-          <p className="text-sm text-muted">{me?.bagian?.nama ?? "…"}</p>
-        </div>
-        {me?.role === "admin" && (
-          <Select
-            aria-label="Pilih bagian"
-            fullWidth
-            value={me.bagian.id}
-            onChange={(v) => {
-              localStorage.setItem("bagian", String(v));
-              location.reload();
-            }}
-          >
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                {me.daftar.map((b) => (
-                  <ListBox.Item key={b.id} id={b.id} textValue={b.nama}>
-                    {b.nama}
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
-        )}
-        <nav className="flex gap-1">
-          {MENU.map((m) => (
-            <Link
-              key={m.href}
-              href={m.href}
-              className={`rounded-lg px-3 py-2 text-sm font-medium ${path.startsWith(m.href) ? "bg-accent text-accent-foreground" : "hover:bg-default"}`}
+    <div className="flex h-screen w-screen overflow-hidden">
+      <div className="ml-3 h-full flex items-center py-15">
+        <div
+          className={`h-full flex flex-col gap-y-5 bg-white ${minimize ? "w-18 rounded-2xl py-5 px-4" : "w-50 rounded-xl p-5"} drop-shadow-sm transition-all duration-300`}
+        >
+          <div className="flex flex-col justify-between items-center gap-y-2">
+            <p className="text-lg font-semibold text-accent">
+              {minimize ? "F" : "Formada"}
+            </p>
+            <Button
+              className="flex justify-center items-center"
+              variant="ghost"
+              isIconOnly
+              onPress={() => setMinimize((state) => !state)}
             >
-              {m.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-auto text-xs text-muted">
-          <p className="truncate">{me?.nama || me?.username}</p>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="-ml-2 mt-1"
-            onPress={() => signOut({ callbackUrl: "/login" })}
-          >
-            Keluar
-          </Button>
+              {minimize ? (
+                <ChevronRight className="size-4" />
+              ) : (
+                <ChevronLeft className="size-4" />
+              )}
+            </Button>
+            {/* <p className="text-sm text-muted">{me?.bagian?.nama ?? "…"}</p> */}
+          </div>
+          {me?.role === "admin" && (
+            <Select
+              aria-label="Pilih bagian"
+              fullWidth
+              value={me.bagian.id}
+              onChange={(v) => {
+                localStorage.setItem("bagian", String(v));
+                location.reload();
+              }}
+            >
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {me.daftar.map((b) => (
+                    <ListBox.Item key={b.id} id={b.id} textValue={b.nama}>
+                      {b.nama}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
+          )}
+          <div className="flex flex-col gap-y-3">
+            <div>
+              <Separator />
+            </div>
+            <div className="w-full flex items-center justify-center">
+              <p className="truncate text-sm">{me?.nama || me?.username}</p>
+            </div>
+            <div>
+              <Separator />
+            </div>
+          </div>
+          <nav className="w-full flex flex-col gap-3">
+            {MENU.map((m) => (
+              <Link
+                key={m.href}
+                href={m.href}
+                className="flex gap-x-3 items-center"
+              >
+                <Button
+                  variant="ghost"
+                  isIconOnly={minimize}
+                  className={`transition-all duration-300 ${!minimize && "flex justify-start w-full px-3 py-2 rounded-xl"} text-sm font-medium ${path.startsWith(m.href) ? "bg-accent text-accent-foreground" : "hover:bg-default"}`}
+                >
+                  {m.icon}
+                  <p
+                    className={`transition-all duration-300 ${minimize ? "hidden" : "block"}`}
+                  >
+                    {m.label}
+                  </p>
+                  {/* {!minimize && <p>{m.label}</p>} */}
+                </Button>
+              </Link>
+            ))}
+          </nav>
+          <div>
+            <Separator />
+          </div>
+          <div className="mt-auto text-xs text-muted flex flex-col gap-y-2">
+            <Button
+              variant="ghost"
+              className={`transition-all duration-300 ${!minimize && "w-full px-3 py-2 rounded-xl"} text-sm font-medium`}
+              isIconOnly
+            >
+              <Sun className="size-4" />
+              {/* <p>{`Light`}</p> */}
+            </Button>
+            <Button
+              variant="ghost"
+              className={`transition-all duration-300 ${!minimize && "w-full px-3 py-2 rounded-xl"} text-sm font-medium`}
+              onPress={() => signOut({ callbackUrl: "/login" })}
+              isIconOnly={minimize}
+            >
+              <LogOut className="size-4" />
+              {!minimize && <p>Keluar</p>}
+            </Button>
+          </div>
         </div>
-      </aside>
-      <main className="min-w-0 p-6 lg:p-8">
+      </div>
+      <div className="flex flex-col w-full h-screen">
         {err ? (
           <p
             role="alert"
@@ -99,9 +185,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {err}
           </p>
         ) : (
-          children
+          <div className="overflow-auto">{children}</div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

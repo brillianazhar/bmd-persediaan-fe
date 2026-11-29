@@ -3,9 +3,15 @@
 
 /* Tema: hijau tua sebagai warna aksen */
 :root {
-  --accent: #0f5c4d;
+  --accent: #000000;
   --accent-foreground: #ffffff;
 }
 body {
   font-family: var(--font-plex), system-ui, sans-serif;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none !important;
+  box-shadow: none !important;
 }
