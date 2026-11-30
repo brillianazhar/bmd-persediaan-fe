@@ -1,4 +1,4 @@
-import { get, kosongkan, tulis } from "./client";
+import { get, gid, kosongkan, tulis, ubahStruktur } from "./client";
 import { PEM, PEM_RANGE } from "./tata-letak";
 import { L, eq, monthOf, norm, num, priceOf } from "./util";
 import type { Baris, Kunci, KunciRow, Sel, Update } from "@/type/sheetsType";
@@ -151,4 +151,26 @@ export async function ubahPembelian(
     }),
   ]);
   return pr;
+}
+
+export async function urutkanPembelian(id: string) {
+  const sheetId = await gid(id, "PEMBELIAN");
+  await ubahStruktur(id, [
+    {
+      sortRange: {
+        range: {
+          sheetId,
+          startRowIndex: PEM.first - 1,
+          endRowIndex: PEM.last,
+          startColumnIndex: 1, // B
+          endColumnIndex: 48, // sampai AV (eksklusif), AY:BA tidak ikut
+        },
+        sortSpecs: [
+          { dimensionIndex: 5, sortOrder: "ASCENDING" }, // F kode sub
+          { dimensionIndex: 1, sortOrder: "ASCENDING" }, // B kode rekening
+          { dimensionIndex: 2, sortOrder: "ASCENDING" }, // C spesifikasi
+        ],
+      },
+    },
+  ]);
 }

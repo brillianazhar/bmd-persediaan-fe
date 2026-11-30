@@ -11,7 +11,7 @@ import {
   type LapData,
 } from "./lap-pengadaan";
 import { master } from "./master";
-import { kunciDari, ubahPembelian } from "./pembelian";
+import { kunciDari, ubahPembelian, urutkanPembelian } from "./pembelian";
 import { LAP_FIRST } from "./tata-letak";
 import { TGL, eq, norm, str } from "./util";
 import { validate } from "./validate";
@@ -74,6 +74,11 @@ export async function addPengadaan(id: string, p: Pengadaan) {
     p.jumlah,
   );
 
+  // 2b) Jaga urutan di PEMBELIAN
+  await urutkanPembelian(id).catch((e) =>
+    console.error("[urutkanPembelian]", e),
+  );
+
   // 3) Jaga urutan tanggal di Lap Pengadaan
   await urutkanLap(id, Math.max(r, akhirTerisi(lap.rows))).catch((e) =>
     console.error("[urutkanLap]", e),
@@ -112,6 +117,9 @@ export async function editPengadaan(
       await ubahPembelian(id, lama, +o.jumlah); // kembalikan seperti semula
       throw e;
     }
+    await urutkanPembelian(id).catch((e) =>
+      console.error("[urutkanPembelian]", e),
+    );
   }
 
   await tulis(id, dataLap(baris, p, sub));
@@ -139,5 +147,8 @@ export async function deletePengadaan(
     if (!paksa) throw e;
   }
   await hapusBarisLap(id, baris, lap.dataEnd);
+  await urutkanPembelian(id).catch((e) =>
+    console.error("[urutkanPembelian]", e),
+  );
   return { dihapus: baris };
 }
