@@ -64,7 +64,7 @@ const FormLogin = () => {
         height="200"
       /> */}
       <Image
-        src="/box.png"
+        src="/box_img.png"
         alt="Background Object"
         className="
           fixed

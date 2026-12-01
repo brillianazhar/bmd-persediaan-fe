@@ -1,0 +1,232 @@
+"use client";
+import { Button, SearchField, Spinner, Table } from "@heroui/react";
+import { Pencil, Plus, Trash } from "lucide-react";
+import { api, errMsg, rp } from "@/lib/api";
+import type { DataMaster } from "@/type/pengadaanType";
+import type { DataPengeluaran } from "@/type/pengeluaranType";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FilterSelect } from "@/components/filter/FilterSelect";
+
+const BLN = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+];
+
+// Angka 0 dibiarkan kosong, seperti di sheet
+const angka = (v: number) => (v ? rp(v) : "");
+
+export default function Page() {
+  const [rows, setRows] = useState<DataPengeluaran[] | null>(null);
+  const [m, setM] = useState<DataMaster>({ barang: [], rekening: [], sub: [] });
+  const [cari, setCari] = useState("");
+  const [fSub, setFSub] = useState("");
+  const [fRek, setFRek] = useState("");
+  const [err, setErr] = useState("");
+
+  const muat = useCallback(() => {
+    api
+      .get<DataPengeluaran[]>("/pengeluaran")
+      .then((r) => setRows(r.data))
+      .catch((e: unknown) => {
+        setErr(errMsg(e));
+        setRows([]);
+      });
+  }, []);
+
+  useEffect(() => {
+    muat();
+    api
+      .get<DataMaster>("/master")
+      .then((r) => setM(r.data))
+      .catch((e: unknown) => setErr(errMsg(e)));
+  }, [muat]);
+
+  // Pencarian hanya di nama barang, lalu dipersempit oleh dua filter
+  const tampil = useMemo(() => {
+    const q = cari.trim().toLowerCase();
+    return (rows ?? []).filter(
+      (r) =>
+        (!q || r.spesifikasi.toLowerCase().includes(q)) &&
+        (!fSub || r.kodeSub === fSub) &&
+        (!fRek || r.kodeRek === fRek),
+    );
+  }, [rows, cari, fSub, fRek]);
+
+  return (
+    <div className="h-full w-full overflow-hidden flex flex-col gap-y-6">
+      <div className="h-full w-full flex flex-col gap-y-6 overflow-hidden rounded-lg bg-surface p-5">
+        <div>
+          <h1 className="text-2xl font-semibold">Pengeluaran</h1>
+          <p className="text-muted">Rekap sheet PENGELUARAN per bulan.</p>
+        </div>
+
+        <div className="w-full flex justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <SearchField
+              name="search"
+              aria-label="Cari nama barang"
+              value={cari}
+              onChange={setCari}
+            >
+              <SearchField.Group>
+                <SearchField.SearchIcon />
+                <SearchField.Input placeholder="Cari nama barang" />
+                <SearchField.ClearButton />
+              </SearchField.Group>
+            </SearchField>
+            <FilterSelect
+              label="Filter kode sub kegiatan"
+              className="w-56 min-w-0"
+              semua="Semua sub kegiatan"
+              value={fSub}
+              onChange={setFSub}
+              items={m.sub.map((s) => ({
+                id: s.kode,
+                text: `${s.kode} - ${s.nama}`,
+              }))}
+            />
+            <FilterSelect
+              label="Filter kode rekening"
+              className="w-56 min-w-0"
+              semua="Semua kode rekening"
+              value={fRek}
+              onChange={setFRek}
+              items={m.rekening.map((r) => ({
+                id: r.kode,
+                text: `${r.kode} - ${r.uraian}`,
+              }))}
+            />
+          </div>
+          {/* TODO: buka form tambah pengeluaran */}
+          <Button className="rounded-xl" variant="primary">
+            <Plus className="size-4" />
+            Pengeluaran
+          </Button>
+        </div>
+
+        {err && (
+          <p
+            role="alert"
+            className="rounded-lg border border-danger p-3 text-danger"
+          >
+            {err}
+          </p>
+        )}
+
+        {!rows ? (
+          <div className="flex items-center gap-2 text-muted">
+            <Spinner size="sm" /> Memuat data…
+          </div>
+        ) : (
+          <div className="h-full overflow-auto">
+            <Table className="h-full">
+              <Table.ScrollContainer>
+                <Table.Content aria-label="Daftar pengeluaran" className="">
+                  <Table.Header className="sticky top-0 z-10">
+                    <Table.Column className="text-center">Aksi</Table.Column>
+                    <Table.Column>Kode rekening</Table.Column>
+                    <Table.Column isRowHeader>Nama barang</Table.Column>
+                    <Table.Column>Satuan</Table.Column>
+                    <Table.Column className="text-end">
+                      Harga satuan
+                    </Table.Column>
+                    <Table.Column>Kode sub kegiatan</Table.Column>
+                    <Table.Column>Nama sub kegiatan</Table.Column>
+                    {BLN.flatMap((b) => [
+                      <Table.Column key={`${b}-j`} className="text-end">
+                        {b} jumlah
+                      </Table.Column>,
+                      <Table.Column key={`${b}-t`} className="text-end">
+                        {b} total
+                      </Table.Column>,
+                    ])}
+                    <Table.Column className="text-end">
+                      Jumlah pengeluaran
+                    </Table.Column>
+                  </Table.Header>
+                  <Table.Body
+                    renderEmptyState={() => (
+                      <p className="p-6 text-center text-muted">
+                        Belum ada data pengeluaran
+                      </p>
+                    )}
+                  >
+                    {tampil.map((r) => (
+                      <Table.Row key={r.baris} id={r.baris}>
+                        <Table.Cell>
+                          <div className="flex justify-center gap-2">
+                            <Button
+                              size="sm"
+                              className="rounded-lg"
+                              variant="secondary"
+                              isIconOnly
+                              aria-label="Edit pengeluaran"
+                            >
+                              <Pencil className="size-3" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="rounded-lg"
+                              variant="danger"
+                              isIconOnly
+                              aria-label="Hapus pengeluaran"
+                            >
+                              <Trash className="size-3" />
+                            </Button>
+                          </div>
+                        </Table.Cell>
+                        <Table.Cell className="whitespace-nowrap">
+                          {r.kodeRek}
+                        </Table.Cell>
+                        <Table.Cell className="min-w-56 font-medium">
+                          {r.spesifikasi}
+                        </Table.Cell>
+                        <Table.Cell>{r.satuan}</Table.Cell>
+                        <Table.Cell className="text-end tabular-nums">
+                          {angka(r.harga)}
+                        </Table.Cell>
+                        <Table.Cell className="whitespace-nowrap">
+                          {r.kodeSub}
+                        </Table.Cell>
+                        <Table.Cell className="min-w-56">
+                          {r.namaSub}
+                        </Table.Cell>
+                        {r.bulan.flatMap((b, i) => [
+                          <Table.Cell
+                            key={`j${i}`}
+                            className="text-end tabular-nums"
+                          >
+                            {angka(b.jumlah)}
+                          </Table.Cell>,
+                          <Table.Cell
+                            key={`t${i}`}
+                            className="text-end tabular-nums"
+                          >
+                            {angka(b.total)}
+                          </Table.Cell>,
+                        ])}
+                        <Table.Cell className="text-end font-medium tabular-nums">
+                          {angka(r.totalJumlah)}
+                        </Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table.Content>
+              </Table.ScrollContainer>
+            </Table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

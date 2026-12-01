@@ -30,7 +30,7 @@ const Pick = ({
     >
       <Label>{label}</Label>
       <Select.Trigger>
-        <Select.Value />
+        <Select.Value className="truncate" />
         <Select.Indicator />
       </Select.Trigger>
       <Select.Popover>

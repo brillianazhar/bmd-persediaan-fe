@@ -17,6 +17,12 @@ import {
 import React from "react";
 import Field from "../form-fields/Field";
 import Pick from "../form-fields/Pick";
+import type {
+  DataMaster,
+  FormPengadaan,
+  OverlayState,
+} from "@/type/pengadaanType";
+import { rp } from "@/lib/api";
 
 const ModalAddPengadaan = ({
   modal,
@@ -32,6 +38,20 @@ const ModalAddPengadaan = ({
   total,
   nilai,
   hargaP,
+}: {
+  modal: OverlayState;
+  saving: boolean;
+  tutupForm: () => void;
+  edit: { baris: number; sidik: string } | null;
+  f: FormPengadaan;
+  set: (k: keyof FormPengadaan, v: string) => void;
+  m: DataMaster;
+  namaBarang: string[];
+  err: string;
+  simpan: () => void | Promise<void>;
+  total: number;
+  nilai: number;
+  hargaP: number;
 }) => {
   return (
     <Modal>
@@ -61,7 +81,10 @@ const ModalAddPengadaan = ({
                   label="Kode rekening"
                   required
                   value={f.kodeRek}
-                  onChange={(v: string) => set("kodeRek", v)}
+                  onChange={(v: string) => {
+                    if (v !== f.kodeRek) set("spesifikasi", "");
+                    set("kodeRek", v);
+                  }}
                   items={m.rekening.map((r) => ({
                     id: r.kode,
                     text: `${r.kode} – ${r.uraian}`,
@@ -170,16 +193,22 @@ const ModalAddPengadaan = ({
               </div>
               <div className="mt-4 grid grid-cols-3 gap-3 rounded-lg bg-default p-3 text-sm">
                 <div>
-                  <p className="text-muted">Total nilai barang</p>
-                  <p className="font-semibold tabular-nums">Rp {rp(total)}</p>
+                  <p className="text-muted">Total Nilai Barang</p>
+                  <p className="font-semibold tabular-nums">
+                    Rp {rp(total) || 0}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-muted">Nilai perolehan</p>
-                  <p className="font-semibold tabular-nums">Rp {rp(nilai)}</p>
+                  <p className="text-muted">Nilai Perolehan</p>
+                  <p className="font-semibold tabular-nums">
+                    Rp {rp(nilai) || 0}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-muted">Harga satuan perolehan</p>
-                  <p className="font-semibold tabular-nums">Rp {rp(hargaP)}</p>
+                  <p className="text-muted">Harga Satuan Perolehan</p>
+                  <p className="font-semibold tabular-nums">
+                    Rp {rp(hargaP) || 0}
+                  </p>
                 </div>
               </div>
               {err && (

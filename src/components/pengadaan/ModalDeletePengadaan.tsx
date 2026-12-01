@@ -1,9 +1,25 @@
 "use client";
 
+import { rp } from "@/lib/api";
 import { Button, Modal } from "@heroui/react";
 import React from "react";
+import type { DataPengadaan, OverlayState } from "@/type/pengadaanType";
 
-const ModalDeletePengadaan = () => {
+const ModalDeletePengadaan = ({
+  konfirmasi,
+  tutupHapus,
+  deleting,
+  hapus,
+  err,
+  hapusData,
+}: {
+  konfirmasi: OverlayState;
+  tutupHapus: () => void;
+  deleting: boolean;
+  hapus: DataPengadaan | null;
+  err: string;
+  hapusData: (paksa?: boolean) => void | Promise<void>;
+}) => {
   return (
     <Modal>
       <Modal.Backdrop

@@ -15,11 +15,13 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LogOut,
+  Moon,
   PackageMinus,
   PackagePlus,
   SandwichIcon,
   Sun,
 } from "lucide-react";
+import { ubahTema } from "@/lib/theme";
 
 const MENU = [
   {
@@ -50,11 +52,18 @@ const MENU = [
   },
 ];
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+export default function AppShell({
+  children,
+  sidebarMin = false,
+}: {
+  children: React.ReactNode;
+  sidebarMin?: boolean;
+}) {
   const path = usePathname();
   const [me, setMe] = useState<UserProfile | null>(null);
   const [err, setErr] = useState("");
-  const [minimize, setMinimize] = useState<boolean>(false);
+  const [minimize, setMinimize] = useState<boolean>(sidebarMin);
+  // const [theme, setTheme] = useState<"light" | "dark">("light");
   useEffect(() => {
     api
       .get<UserProfile>("/me")
@@ -68,11 +77,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       });
   }, []);
 
+  const toggleSidebar = () => {
+    const next = !minimize;
+    setMinimize(next);
+    document.cookie = `sidebar=${next ? "min" : "open"}; path=/; max-age=31536000; samesite=lax`;
+  };
+
   return (
     <div className="flex h-screen w-screen overflow-hidden">
       <div className="ml-3 h-full flex items-center py-15">
         <div
-          className={`h-full flex flex-col gap-y-5 bg-white ${minimize ? "w-18 rounded-2xl py-5 px-4" : "w-50 rounded-xl p-5"} drop-shadow-sm transition-all duration-300`}
+          className={`h-full flex flex-col gap-y-5 bg-surface ${minimize ? "w-18 rounded-2xl py-5 px-4" : "w-50 rounded-xl p-5"} drop-shadow-sm transition-all duration-300`}
         >
           <div className="flex flex-col justify-between items-center gap-y-2">
             <p className="text-lg font-semibold text-accent">
@@ -82,7 +97,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="flex justify-center items-center"
               variant="ghost"
               isIconOnly
-              onPress={() => setMinimize((state) => !state)}
+              onPress={toggleSidebar}
             >
               {minimize ? (
                 <ChevronRight className="size-4" />
@@ -158,11 +173,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mt-auto text-xs text-muted flex flex-col gap-y-2">
             <Button
               variant="ghost"
+              aria-label="Ganti tema"
               className={`transition-all duration-300 ${!minimize && "w-full px-3 py-2 rounded-xl"} text-sm font-medium`}
               isIconOnly
+              onPress={ubahTema}
             >
-              <Sun className="size-4" />
-              {/* <p>{`Light`}</p> */}
+              <Moon className="hidden size-4 dark:block" />
+              <Sun className="size-4 dark:hidden" />
             </Button>
             <Button
               variant="ghost"

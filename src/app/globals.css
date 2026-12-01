@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Tema: hijau tua sebagai warna aksen */
 :root {

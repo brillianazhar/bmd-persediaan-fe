@@ -42,3 +42,5 @@ export const priceOf = (p: {
   process.env.HARGA_PAKAI === "satuan" || !(p.jumlah > 0)
     ? p.harga
     : p.harga + (p.atribusi || 0) / p.jumlah;
+
+export const ada = (v: Sel) => v !== undefined && v !== null && v !== "";

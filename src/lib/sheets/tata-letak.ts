@@ -19,8 +19,10 @@ export const PEM_RANGE = `PEMBELIAN!A${PEM.first}:AV${PEM.last}`;
 export const KEL = {
   first: 7,
   last: 517,
-  hrg: 8, // I
-  qty: (m: number) => 9 + 2 * m,
+  hrg: 5, // F
+  qty: (m: number) => 8 + 2 * m,
+  tot: (m: number) => 9 + 2 * m,
+  totalJml: 32, // AG
 };
 export const KEL_RANGE = `PENGELUARAN!A${KEL.first}:AJ${KEL.last}`;
 

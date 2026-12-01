@@ -12,3 +12,4 @@ export { addSaldoAwal, editSaldoAwal, deleteSaldoAwal } from "./saldo-awal";
 export { dashboard } from "./dashboard";
 export { listPembelian, type BarisPembelian } from "./daftar-pembelian";
 export type { Pengadaan, SaldoAwal } from "@/type/sheetsType";
+export { listPengeluaran, type BarisPengeluaran } from "./pengeluaran";

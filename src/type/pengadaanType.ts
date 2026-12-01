@@ -1,3 +1,8 @@
+import type { useOverlayState } from "@heroui/react";
+
+// Hasil useOverlayState() (isOpen, open, close, setOpen, ...)
+export type OverlayState = ReturnType<typeof useOverlayState>;
+
 export interface FormPengadaan {
   kodeBarang: string;
   namaBarang: string;

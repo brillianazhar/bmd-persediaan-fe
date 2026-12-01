@@ -485,23 +485,32 @@ const Pengadaan = () => {
         {modal.isOpen && (
           <ModalAddPengadaan
             modal={modal}
-            saving
-            tutupForm
-            edit
-            f
-            set
-            m
-            namaBarang
-            err
-            simpan
-            total
-            nilai
-            hargaP
+            saving={saving}
+            tutupForm={tutupForm}
+            edit={edit}
+            f={f}
+            set={set}
+            m={m}
+            namaBarang={namaBarang}
+            err={err}
+            simpan={simpan}
+            total={total}
+            nilai={nilai}
+            hargaP={hargaP}
           />
         )}
 
         {/* Konfirmasi hapus */}
-        {konfirmasi.isOpen && <ModalDeletePengadaan />}
+        {konfirmasi.isOpen && (
+          <ModalDeletePengadaan
+            konfirmasi={konfirmasi}
+            tutupHapus={tutupHapus}
+            deleting={deleting}
+            hapus={hapus}
+            err={err}
+            hapusData={hapusData}
+          />
+        )}
       </div>
     </div>
   );
