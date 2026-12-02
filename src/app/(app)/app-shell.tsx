@@ -12,13 +12,11 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardPlus,
-  LayoutDashboard,
   LayoutGrid,
   LogOut,
   Moon,
   PackageMinus,
   PackagePlus,
-  SandwichIcon,
   Sun,
 } from "lucide-react";
 import { ubahTema } from "@/lib/theme";

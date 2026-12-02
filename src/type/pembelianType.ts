@@ -29,3 +29,22 @@ export type FormSaldo = {
   jumlah: string;
   harga: string;
 };
+
+export type PembelianRow = {
+  baris: number;
+  kodeSub: string;
+  namaSub: string;
+  kodeRek: string;
+  spesifikasi: string;
+  satuan: string;
+  harga: number;
+  saldoAwal: {
+    jumlah: number;
+    harga: number;
+    total: number;
+    sidik: string;
+  } | null;
+  bulan: { jumlah: number; total: number }[]; // 12 elemen
+  totalJumlah: number;
+  adaPengadaan: boolean;
+};

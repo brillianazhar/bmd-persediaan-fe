@@ -89,4 +89,5 @@ export interface PickProps {
   required?: boolean;
   className?: string;
   placeholder?: string;
+  disabled?: boolean;
 }
