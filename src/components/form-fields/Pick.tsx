@@ -1,4 +1,5 @@
 "use client";
+import { PickProps } from "@/type/pengadaanType";
 import { Label, ListBox, Select } from "@heroui/react";
 
 const Pick = ({
@@ -9,19 +10,13 @@ const Pick = ({
   required,
   className,
   placeholder = "Pilih",
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  items: { id: string; text: string }[];
-  required?: boolean;
-  className?: string;
-  placeholder?: string;
-}) => {
+  disabled,
+}: PickProps) => {
   return (
     <Select
       fullWidth
       isRequired={required}
+      isDisabled={disabled}
       className={className}
       placeholder={placeholder}
       aria-label={label}

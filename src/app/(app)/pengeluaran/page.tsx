@@ -1,11 +1,19 @@
 "use client";
-import { Button, SearchField, Spinner, Table } from "@heroui/react";
+import {
+  Button,
+  SearchField,
+  Spinner,
+  Table,
+  useOverlayState,
+} from "@heroui/react";
 import { Pencil, Plus, Trash } from "lucide-react";
 import { api, errMsg, rp } from "@/lib/api";
 import type { DataMaster } from "@/type/pengadaanType";
 import type { DataPengeluaran } from "@/type/pengeluaranType";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FilterSelect } from "@/components/filter/FilterSelect";
+import type { FormPengeluaran, StokBarang } from "@/type/pengeluaranType";
+import ModalAddPengeluaran from "@/components/pengeluaran/ModalAddPengeluaran";
 
 const BLN = [
   "Jan",
@@ -25,6 +33,14 @@ const BLN = [
 // Angka 0 dibiarkan kosong, seperti di sheet
 const angka = (v: number) => (v ? rp(v) : "");
 
+const kosong = (): FormPengeluaran => ({
+  kodeRek: "",
+  kodeSub: "",
+  spesifikasi: "",
+  satuan: "",
+  bulan: Array.from({ length: 12 }, () => ""),
+});
+
 export default function Page() {
   const [rows, setRows] = useState<DataPengeluaran[] | null>(null);
   const [m, setM] = useState<DataMaster>({ barang: [], rekening: [], sub: [] });
@@ -32,6 +48,47 @@ export default function Page() {
   const [fSub, setFSub] = useState("");
   const [fRek, setFRek] = useState("");
   const [err, setErr] = useState("");
+  const [f, setF] = useState<FormPengeluaran>(kosong());
+  const [saving, setSaving] = useState(false);
+  const [stok, setStok] = useState<StokBarang[] | null>(null);
+  const modal = useOverlayState();
+
+  const set = (k: Exclude<keyof FormPengeluaran, "bulan">, v: string) =>
+    setF((s) => ({ ...s, [k]: v }));
+  const setBulan = (i: number, v: string) =>
+    setF((s) => ({ ...s, bulan: s.bulan.map((x, j) => (j === i ? v : x)) }));
+
+  // Nama barang dari master, dipersempit menurut kode rekening yang dipilih
+  // const namaBarang = useMemo(
+  //   () =>
+  //     Array.from(
+  //       new Set(
+  //         m.barang
+  //           .filter((b) => !f.kodeRek || b.rek === f.kodeRek)
+  //           .map((b) => b.nama),
+  //       ),
+  //     ),
+  //   [m.barang, f.kodeRek],
+  // );
+
+  const bukaTambah = () => {
+    setErr("");
+    setF(kosong());
+    setStok(null);
+    modal.open();
+    api
+      .get<StokBarang[]>("/pengeluaran/stok")
+      .then((r) => setStok(r.data))
+      .catch((e: unknown) => {
+        setErr(errMsg(e));
+        setStok([]);
+      });
+  };
+
+  const tutupForm = () => {
+    modal.close();
+    setF(kosong());
+  };
 
   const muat = useCallback(() => {
     api
@@ -61,6 +118,27 @@ export default function Page() {
         (!fRek || r.kodeRek === fRek),
     );
   }, [rows, cari, fSub, fRek]);
+
+  async function simpan() {
+    setSaving(true);
+    setErr("");
+    try {
+      await api.post("/pengeluaran", {
+        kodeRek: f.kodeRek,
+        kodeSub: f.kodeSub,
+        spesifikasi: f.spesifikasi,
+        satuan: f.satuan,
+        bulan: f.bulan.map((v) => +v || 0),
+      });
+      tutupForm();
+      setRows(null);
+      muat();
+    } catch (e) {
+      setErr(errMsg(e));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="h-full w-full overflow-hidden flex flex-col gap-y-6">
@@ -107,14 +185,13 @@ export default function Page() {
               }))}
             />
           </div>
-          {/* TODO: buka form tambah pengeluaran */}
-          <Button className="rounded-xl" variant="primary">
+          <Button className="rounded-xl" variant="primary" onPress={bukaTambah}>
             <Plus className="size-4" />
             Pengeluaran
           </Button>
         </div>
 
-        {err && (
+        {err && !modal.isOpen && (
           <p
             role="alert"
             className="rounded-lg border border-danger p-3 text-danger"
@@ -227,6 +304,22 @@ export default function Page() {
           </div>
         )}
       </div>
+
+      {modal.isOpen && (
+        <ModalAddPengeluaran
+          modal={modal}
+          saving={saving}
+          tutupForm={tutupForm}
+          f={f}
+          set={set}
+          setBulan={setBulan}
+          m={m}
+          // namaBarang={namaBarang}
+          stok={stok}
+          err={err}
+          simpan={simpan}
+        />
+      )}
     </div>
   );
 }
