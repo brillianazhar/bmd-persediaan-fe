@@ -1,21 +1,33 @@
-export { get, serial } from "./client";
-export { BULAN } from "./util";
-export { validate } from "./validate";
-export { master, hapusCacheMaster } from "./master";
-export {
+import * as api from "./api";
+import * as gas from "./appscript";
+
+// SHEETS_BACKEND=appscript → lewat Apps Script; selain itu → Google Sheets API (lama)
+const pakaiGas = process.env.SHEETS_BACKEND === "appscript";
+const b = (pakaiGas ? gas : api) as unknown as typeof gas;
+
+export const {
+  get,
+  serial,
+  master,
   listPengadaan,
   addPengadaan,
   editPengadaan,
   deletePengadaan,
-} from "./pengadaan";
-export { addSaldoAwal, editSaldoAwal, deleteSaldoAwal } from "./saldo-awal";
-export { dashboard } from "./dashboard";
-export { listPembelian, type BarisPembelian } from "./daftar-pembelian";
-export type { Pengadaan, SaldoAwal } from "@/type/sheetsType";
-export {
+  addSaldoAwal,
+  editSaldoAwal,
+  deleteSaldoAwal,
+  listPembelian,
   listPengeluaran,
-  addPengeluaran,
   listStok,
-  type BarisPengeluaran,
-  type StokBarang,
-} from "./pengeluaran";
+  addPengeluaran,
+  editPengeluaran,
+  deletePengeluaran,
+  dashboard,
+} = b;
+
+export { BULAN } from "./api";
+export type { Pengadaan, SaldoAwal } from "@/type/sheetsType";
+export type { InputPengeluaran } from "@/type/pengeluaranType";
+
+if (process.env.SHEETS_LOG === "1")
+  console.log(`[sheets] backend: ${pakaiGas ? "appscript" : "sheets-api"}`);

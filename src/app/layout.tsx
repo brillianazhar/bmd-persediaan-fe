@@ -1,6 +1,6 @@
 import "./globals.css";
 import { IBM_Plex_Sans } from "next/font/google";
-import Providers from "./providers";
+// import Providers from "./providers";
 import { TEMA_SCRIPT } from "@/lib/theme";
 
 const sans = IBM_Plex_Sans({
@@ -22,7 +22,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: TEMA_SCRIPT }} />
       </head>
       <body className="bg-background text-foreground antialiased">
-        <Providers>{children}</Providers>
+        {children}
+        {/* <Providers>{children}</Providers> */}
       </body>
     </html>
   );

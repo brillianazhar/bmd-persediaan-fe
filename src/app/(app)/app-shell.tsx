@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Button, ListBox, Select, Separator } from "@heroui/react";
 import { api, errMsg } from "@/lib/api";
@@ -48,6 +48,11 @@ const MENU = [
     label: "Stock Opname",
     icon: <Boxes className="size-4" />,
   },
+  {
+    href: "/sinkronisasi",
+    label: "Sinkronisasi LRA",
+    icon: <Boxes className="size-4" />,
+  },
 ];
 
 export default function AppShell({
@@ -61,6 +66,7 @@ export default function AppShell({
   const [me, setMe] = useState<UserProfile | null>(null);
   const [err, setErr] = useState("");
   const [minimize, setMinimize] = useState<boolean>(sidebarMin);
+  const router = useRouter();
   // const [theme, setTheme] = useState<"light" | "dark">("light");
   useEffect(() => {
     api
@@ -73,6 +79,21 @@ export default function AppShell({
           setErr(errMsg(e));
         }
       });
+  }, []);
+
+  useEffect(() => {
+    console.log("AppShell mounted");
+
+    api
+      .get<UserProfile>("/me")
+      .then((r) => setMe(r.data))
+      .catch((e: unknown) => {
+        // ...
+      });
+
+    return () => {
+      console.log("AppShell unmounted");
+    };
   }, []);
 
   const toggleSidebar = () => {
@@ -144,25 +165,20 @@ export default function AppShell({
           </div>
           <nav className="w-full flex flex-col gap-3">
             {MENU.map((m) => (
-              <Link
+              <Button
                 key={m.href}
-                href={m.href}
-                className="flex gap-x-3 items-center"
+                variant="ghost"
+                isIconOnly={minimize}
+                className={`transition-all duration-300 ${!minimize && "flex justify-start w-full px-3 py-2 rounded-xl"} text-sm font-medium ${path.startsWith(m.href) ? "bg-accent text-accent-foreground" : "hover:bg-default"}`}
+                onPress={() => router.push(m.href)}
               >
-                <Button
-                  variant="ghost"
-                  isIconOnly={minimize}
-                  className={`transition-all duration-300 ${!minimize && "flex justify-start w-full px-3 py-2 rounded-xl"} text-sm font-medium ${path.startsWith(m.href) ? "bg-accent text-accent-foreground" : "hover:bg-default"}`}
+                {m.icon}
+                <p
+                  className={`transition-all duration-300 ${minimize ? "hidden" : "block"}`}
                 >
-                  {m.icon}
-                  <p
-                    className={`transition-all duration-300 ${minimize ? "hidden" : "block"}`}
-                  >
-                    {m.label}
-                  </p>
-                  {/* {!minimize && <p>{m.label}</p>} */}
-                </Button>
-              </Link>
+                  {m.label}
+                </p>
+              </Button>
             ))}
           </nav>
           <div>

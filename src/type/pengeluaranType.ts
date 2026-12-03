@@ -1,13 +1,14 @@
 // Satu baris dari GET /pengeluaran
 export type DataPengeluaran = {
   baris: number;
+  sidik: string; // baru
   kodeRek: string;
   spesifikasi: string;
   satuan: string;
   harga: number;
   kodeSub: string;
   namaSub: string;
-  bulan: { jumlah: number; total: number }[]; // 12 bulan, Jan..Des
+  bulan: { jumlah: number; total: number }[];
   totalJumlah: number;
 };
 

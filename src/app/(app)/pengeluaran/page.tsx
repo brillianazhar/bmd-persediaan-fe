@@ -14,6 +14,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FilterSelect } from "@/components/filter/FilterSelect";
 import type { FormPengeluaran, StokBarang } from "@/type/pengeluaranType";
 import ModalAddPengeluaran from "@/components/pengeluaran/ModalAddPengeluaran";
+import ModalEditPengeluaran from "@/components/pengeluaran/ModalEditPengeluaran";
+import ModalDeletePengeluaran from "@/components/pengeluaran/ModalDeletePengeluaran";
 
 const BLN = [
   "Jan",
@@ -51,7 +53,85 @@ export default function Page() {
   const [f, setF] = useState<FormPengeluaran>(kosong());
   const [saving, setSaving] = useState(false);
   const [stok, setStok] = useState<StokBarang[] | null>(null);
+  const [edit, setEdit] = useState<{
+    baris: number;
+    sidik: string;
+    bulan: string[];
+    nama: string;
+    satuan: string;
+  } | null>(null);
+  const [hapus, setHapus] = useState<DataPengeluaran | null>(null);
+  const [saveErr, setSaveErr] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const modal = useOverlayState();
+  const modalEdit = useOverlayState();
+  const konfirmasi = useOverlayState();
+
+  const bukaEdit = (r: DataPengeluaran) => {
+    setSaveErr("");
+    setEdit({
+      baris: r.baris,
+      sidik: r.sidik,
+      bulan: r.bulan.map((b) => (b.jumlah ? String(b.jumlah) : "")),
+      nama: r.spesifikasi,
+      satuan: r.satuan,
+    });
+    modalEdit.open();
+  };
+  const tutupEdit = () => {
+    modalEdit.close();
+    setEdit(null);
+  };
+  const setBulanEdit = (i: number, v: string) =>
+    setEdit((s) =>
+      s ? { ...s, bulan: s.bulan.map((x, j) => (j === i ? v : x)) } : s,
+    );
+
+  async function simpanEdit() {
+    if (!edit) return;
+    setSavingEdit(true);
+    setSaveErr("");
+    try {
+      await api.put("/pengeluaran", {
+        baris: edit.baris,
+        sidik: edit.sidik,
+        bulan: edit.bulan.map((v) => +v || 0),
+      });
+      tutupEdit();
+      setRows(null);
+      muat();
+    } catch (e) {
+      setSaveErr(errMsg(e));
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+  const bukaHapus = (r: DataPengeluaran) => {
+    setSaveErr("");
+    setHapus(r);
+    konfirmasi.open();
+  };
+
+  async function hapusData() {
+    if (!hapus) return;
+    setDeleting(true);
+    setSaveErr("");
+    try {
+      await api.delete("/pengeluaran", {
+        data: { baris: hapus.baris, sidik: hapus.sidik },
+      });
+      konfirmasi.close();
+      setHapus(null);
+      setRows(null);
+      muat();
+    } catch (e) {
+      setSaveErr(errMsg(e));
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const set = (k: Exclude<keyof FormPengeluaran, "bulan">, v: string) =>
     setF((s) => ({ ...s, [k]: v }));
@@ -248,6 +328,7 @@ export default function Page() {
                               variant="secondary"
                               isIconOnly
                               aria-label="Edit pengeluaran"
+                              onPress={() => bukaEdit(r)}
                             >
                               <Pencil className="size-3" />
                             </Button>
@@ -257,6 +338,7 @@ export default function Page() {
                               variant="danger"
                               isIconOnly
                               aria-label="Hapus pengeluaran"
+                              onPress={() => bukaHapus(r)}
                             >
                               <Trash className="size-3" />
                             </Button>
@@ -318,6 +400,32 @@ export default function Page() {
           stok={stok}
           err={err}
           simpan={simpan}
+        />
+      )}
+
+      {modalEdit.isOpen && (
+        <ModalEditPengeluaran
+          modal={modalEdit}
+          saving={savingEdit}
+          tutupForm={tutupEdit}
+          edit={edit}
+          setBulan={setBulanEdit}
+          err={saveErr}
+          simpan={simpanEdit}
+        />
+      )}
+
+      {konfirmasi.isOpen && (
+        <ModalDeletePengeluaran
+          konfirmasi={konfirmasi}
+          tutupHapus={() => {
+            konfirmasi.close();
+            setHapus(null);
+          }}
+          deleting={deleting}
+          hapus={hapus}
+          err={saveErr}
+          hapusData={hapusData}
         />
       )}
     </div>
