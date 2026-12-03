@@ -6,6 +6,7 @@ import type { DataMaster, OverlayState } from "@/type/pengadaanType";
 import type { FormPengeluaran, StokBarang } from "@/type/pengeluaranType";
 import Pick from "../form-fields/Pick";
 import Field from "../form-fields/Field";
+import { hitungBatas } from "@/lib/batas-bulan";
 
 type KunciForm = Exclude<keyof FormPengeluaran, "bulan">;
 
@@ -92,10 +93,21 @@ const ModalAddPengeluaran = ({
     ? cocokNama.find((s) => s.satuan === f.satuan)
     : undefined;
 
+  const batas = useMemo(
+    () =>
+      barang
+        ? hitungBatas(
+            barang.kapasitas,
+            Array.from({ length: 12 }, (_, i) => +(f.bulan[i] ?? "") || 0),
+          )
+        : null,
+    [barang, f.bulan],
+  );
+
   const stokTotal = barang?.total ?? 0;
   const jumlahSemua = f.bulan.reduce((a, v) => a + (+v || 0), 0);
   const sisa = stokTotal - jumlahSemua;
-  const lebih = !!barang && jumlahSemua > stokTotal + 1e-9;
+  const lebih = !!batas?.adaLebih;
   const bisaSimpan = !!barang && jumlahSemua > 0 && !lebih;
 
   // Ganti isian, lalu kosongkan isian di bawahnya agar tidak menyimpang dari PEMBELIAN
@@ -202,13 +214,23 @@ const ModalAddPengeluaran = ({
               </p>
               <div className="grid gap-3 p-1 sm:grid-cols-2 md:grid-cols-4">
                 {BULAN_PANJANG.map((b, i) => (
-                  <Field
-                    key={b}
-                    label={b}
-                    type="number"
-                    value={f.bulan[i] ?? ""}
-                    onChange={(v) => setBulan(i, v)}
-                  />
+                  <div key={b}>
+                    <Field
+                      label={b}
+                      type="number"
+                      value={f.bulan[i] ?? ""}
+                      onChange={(v) => setBulan(i, v)}
+                    />
+                    {batas && (
+                      <p
+                        className={`mt-1 text-xs tabular-nums ${
+                          batas.lebih[i] ? "text-danger" : "text-muted"
+                        }`}
+                      >
+                        maks {rp(batas.maks[i] ?? 0)}
+                      </p>
+                    )}
+                  </div>
                 ))}
               </div>
 
@@ -236,7 +258,8 @@ const ModalAddPengeluaran = ({
               </div>
               {lebih && (
                 <p role="alert" className="mt-3 text-danger">
-                  Jumlah pengeluaran melebihi stok yang tersedia.
+                  Jumlah pengeluaran melebihi batas pada salah satu bulan. Lihat
+                  angka maks di bawah tiap bulan.
                 </p>
               )}
               {err && (

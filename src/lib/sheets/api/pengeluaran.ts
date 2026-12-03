@@ -1,4 +1,4 @@
-import { InputPengeluaran } from "@/type/pengeluaranType";
+import { InputPengeluaran, StokBarangDetail } from "@/type/pengeluaranType";
 import { get, getMany, gid, tulis, ubahStruktur, kosongkan } from "./client";
 import { master } from "./master";
 import { hargaAcuan, bacaPembelian, cari as cariPembelian } from "./pembelian";
@@ -198,13 +198,18 @@ export async function listStok(id: string, kecuali: number[] = []) {
             ),
           ),
           asal: l.asal,
+          kapasitas: kapasitasLapis(l),
         }))
         .filter((l) => l.sisa > EPS);
+      const kapasitas = Array.from({ length: 12 }, (_, b) =>
+        r6(lapisan.reduce((a, l) => a + (l.kapasitas[b] ?? 0), 0)),
+      );
       return {
         ...info,
         total: r6(lapisan.reduce((a, l) => a + l.sisa, 0)),
+        kapasitas,
         lapisan,
-      } satisfies StokBarang;
+      } satisfies StokBarangDetail;
     })
     .filter((g) => g.total > 0)
     .sort((a, b) => a.spesifikasi.localeCompare(b.spesifikasi, "id"));
@@ -223,33 +228,38 @@ function cekPengeluaran(m: Master, p: InputPengeluaran) {
   return sub;
 }
 
+function saldoBerjalan(l: Lapis): number[] {
+  const run: number[] = [];
+  let acc = 0;
+  for (let m = 0; m < 12; m++) {
+    acc = r6(acc + (l.masukBulan[m] ?? 0) - (l.keluarBulan[m] ?? 0));
+    run.push(acc);
+  }
+  return run;
+}
+
+// Batas per bulan untuk satu lapisan: saldo berjalan TERKECIL dari bulan itu sampai Desember
+function kapasitasLapis(l: Lapis): number[] {
+  const run = saldoBerjalan(l);
+  const cap = Array<number>(12).fill(0);
+  cap[11] = Math.max(0, run[11] ?? 0);
+  for (let m = 10; m >= 0; m--)
+    cap[m] = Math.max(0, Math.min(run[m] ?? 0, cap[m + 1] ?? 0));
+  return cap;
+}
+
 // Batas aman per lapisan: untuk tiap bulan, saldo berjalan TERKECIL dari bulan itu sampai
 // Desember, supaya pengeluaran bulan berikutnya yang sudah tercatat tetap terpenuhi.
 function alokasiBulanan(lapis: Lapis[], butuh: number[], namaBarang: string) {
-  const run = lapis.map((l) => {
-    const r: number[] = [];
-    let acc = 0;
-    for (let m = 0; m < 12; m++) {
-      acc = r6(acc + (l.masukBulan[m] ?? 0) - (l.keluarBulan[m] ?? 0));
-      r.push(acc);
-    }
-    return r;
-  });
-  const cap = run.map((r) => {
-    const c = Array<number>(12).fill(0);
-    c[11] = r[11] ?? 0;
-    for (let m = 10; m >= 0; m--) c[m] = Math.min(r[m] ?? 0, c[m + 1] ?? 0);
-    return c;
-  });
-
-  const sudah = lapis.map(() => 0); // jumlah yang sudah dialokasikan per lapisan
+  const run = lapis.map((l) => saldoBerjalan(l));
+  const cap = lapis.map((l) => kapasitasLapis(l));
+  const sudah = lapis.map(() => 0);
   const hasil = lapis.map(() => Array.from({ length: 12 }, () => 0));
 
   for (let b = 0; b < 12; b++) {
     const total = butuh[b] ?? 0;
     if (total <= EPS) continue;
 
-    // Kapasitas bulan ini, dihitung SEBELUM dialokasikan
     const bisa = lapis.map((_, i) =>
       Math.max(0, r6((cap[i]?.[b] ?? 0) - (sudah[i] ?? 0))),
     );
@@ -270,7 +280,6 @@ function alokasiBulanan(lapis: Lapis[], butuh: number[], namaBarang: string) {
       );
     }
 
-    // FIFO: lapisan terlama dulu
     let perlu = total;
     for (let i = 0; i < lapis.length && perlu > EPS; i++) {
       const ambil = Math.min(bisa[i] ?? 0, perlu);
@@ -492,14 +501,14 @@ export async function editPengeluaran(
   // Validasi bulanan hanya pada lapisan harga ini (bukan FIFO lintas harga lain)
   // Jumlah KUMULATIF bulanBaru sampai bulan m tidak boleh melebihi saldo berjalan
   // di bulan m (masuk - keluar lapisan ini, di luar baris yang sedang diedit)
-  let acc = 0;
+  // Jumlah kumulatif tidak boleh melebihi batas lapisan ini di bulan yang sama
+  const kap = kapasitasLapis(lapis);
   let cum = 0;
   for (let b = 0; b < 12; b++) {
-    acc = r6(acc + (lapis.masukBulan[b] ?? 0) - (lapis.keluarBulan[b] ?? 0));
     cum = r6(cum + (bulanBaru[b] ?? 0));
-    if (cum > acc + EPS) {
+    if (cum > (kap[b] ?? 0) + EPS) {
       throw new Error(
-        `Stok ${p.spesifikasi} pada bulan ${BULAN_LENGKAP[b]} hanya ${acc}, tidak cukup untuk pengeluaran ${cum} sampai bulan itu`,
+        `Stok ${p.spesifikasi} pada bulan ${BULAN_LENGKAP[b]} hanya ${kap[b] ?? 0} yang bisa dikeluarkan sampai bulan itu, tidak cukup untuk pengeluaran ${cum}`,
       );
     }
   }

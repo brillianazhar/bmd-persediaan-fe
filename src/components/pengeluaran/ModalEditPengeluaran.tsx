@@ -1,8 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
 import { Button, Modal } from "@heroui/react";
+import { rp } from "@/lib/api";
+import { hitungBatas } from "@/lib/batas-bulan";
 import type { OverlayState } from "@/type/pengadaanType";
 import Field from "../form-fields/Field";
+import { EditPengeluaran } from "@/type/pengeluaranType";
 
 const BULAN_PANJANG = [
   "Januari",
@@ -18,14 +22,6 @@ const BULAN_PANJANG = [
   "November",
   "Desember",
 ];
-
-export type EditPengeluaran = {
-  baris: number;
-  sidik: string;
-  bulan: string[]; // 12 string, Jan..Des
-  nama: string;
-  satuan: string;
-};
 
 const ModalEditPengeluaran = ({
   modal,
@@ -45,6 +41,22 @@ const ModalEditPengeluaran = ({
   simpan: () => void | Promise<void>;
 }) => {
   const jumlahSemua = (edit?.bulan ?? []).reduce((a, v) => a + (+v || 0), 0);
+
+  const kapasitas = edit?.kapasitas;
+  const bulan = edit?.bulan;
+
+  const batas = useMemo(
+    () =>
+      kapasitas && kapasitas.length === 12
+        ? hitungBatas(
+            kapasitas,
+            Array.from({ length: 12 }, (_, i) => +(bulan?.[i] ?? "") || 0),
+          )
+        : null,
+    [kapasitas, bulan],
+  );
+  const dimuat = edit?.kapasitas !== null;
+  const lebih = !!batas?.adaLebih;
 
   return (
     <Modal>
@@ -76,22 +88,42 @@ const ModalEditPengeluaran = ({
                   </p>
                   <div className="grid gap-3 p-1 sm:grid-cols-2 md:grid-cols-4">
                     {BULAN_PANJANG.map((b, i) => (
-                      <Field
-                        key={b}
-                        label={b}
-                        type="number"
-                        value={edit.bulan[i] ?? ""}
-                        onChange={(v) => setBulan(i, v)}
-                      />
+                      <div key={b}>
+                        <Field
+                          label={b}
+                          type="number"
+                          value={edit.bulan[i] ?? ""}
+                          onChange={(v) => setBulan(i, v)}
+                        />
+                        {batas ? (
+                          <p
+                            className={`mt-1 text-xs tabular-nums ${
+                              batas.lebih[i] ? "text-danger" : "text-muted"
+                            }`}
+                          >
+                            maks {rp(batas.maks[i] ?? 0)}
+                          </p>
+                        ) : (
+                          !dimuat && (
+                            <p className="mt-1 text-xs text-muted">memuat…</p>
+                          )
+                        )}
+                      </div>
                     ))}
                   </div>
 
                   <div className="mt-4 rounded-lg bg-default p-3 text-sm">
                     <p className="text-muted">Jumlah pengeluaran</p>
                     <p className="font-semibold tabular-nums">
-                      {jumlahSemua} {edit.satuan}
+                      {rp(jumlahSemua)} {edit.satuan}
                     </p>
                   </div>
+                  {lebih && (
+                    <p role="alert" className="mt-3 text-danger">
+                      Jumlah pengeluaran melebihi batas pada salah satu bulan.
+                      Lihat angka maks di bawah tiap bulan.
+                    </p>
+                  )}
                 </>
               )}
               {err && (
@@ -108,7 +140,12 @@ const ModalEditPengeluaran = ({
               >
                 Batal
               </Button>
-              <Button variant="primary" onPress={simpan} isPending={saving}>
+              <Button
+                variant="primary"
+                onPress={simpan}
+                isPending={saving}
+                isDisabled={!dimuat || lebih}
+              >
                 Simpan perubahan
               </Button>
             </Modal.Footer>

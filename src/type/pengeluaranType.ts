@@ -30,12 +30,40 @@ export type FormPengeluaran = {
 };
 
 // Satu barang dari GET /pengeluaran/stok
+export type StokBarangDetail = {
+  kodeRek: string;
+  kodeSub: string;
+  namaSub: string;
+  spesifikasi: string;
+  satuan: string;
+  total: number;
+  kapasitas: number[]; // 12: batas kumulatif pengeluaran sampai tiap bulan (semua harga)
+  lapisan: { harga: number; sisa: number; asal: string; kapasitas: number[] }[];
+};
+
+export type LapisanStok = {
+  harga: number;
+  sisa: number;
+  asal: string;
+  kapasitas: number[];
+};
+
 export type StokBarang = {
   kodeRek: string;
   kodeSub: string;
   namaSub: string;
   spesifikasi: string;
   satuan: string;
-  total: number; // stok semua harga digabung
-  lapisan: { harga: number; sisa: number; asal: string }[];
+  total: number;
+  kapasitas: number[]; // 12: batas kumulatif pengeluaran sampai tiap bulan
+  lapisan: LapisanStok[];
+};
+
+export type EditPengeluaran = {
+  baris: number;
+  sidik: string;
+  bulan: string[]; // 12 string, Jan..Des
+  nama: string;
+  satuan: string;
+  kapasitas: number[] | null; // null = masih dimuat, [] = gagal dimuat (server tetap memvalidasi)
 };

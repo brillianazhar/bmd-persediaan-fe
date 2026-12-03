@@ -9,10 +9,14 @@ import {
 import { Pencil, Plus, Trash } from "lucide-react";
 import { api, errMsg, rp } from "@/lib/api";
 import type { DataMaster } from "@/type/pengadaanType";
-import type { DataPengeluaran } from "@/type/pengeluaranType";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FilterSelect } from "@/components/filter/FilterSelect";
-import type { FormPengeluaran, StokBarang } from "@/type/pengeluaranType";
+import type {
+  DataPengeluaran,
+  EditPengeluaran,
+  FormPengeluaran,
+  StokBarang,
+} from "@/type/pengeluaranType";
 import ModalAddPengeluaran from "@/components/pengeluaran/ModalAddPengeluaran";
 import ModalEditPengeluaran from "@/components/pengeluaran/ModalEditPengeluaran";
 import ModalDeletePengeluaran from "@/components/pengeluaran/ModalDeletePengeluaran";
@@ -53,13 +57,7 @@ export default function Page() {
   const [f, setF] = useState<FormPengeluaran>(kosong());
   const [saving, setSaving] = useState(false);
   const [stok, setStok] = useState<StokBarang[] | null>(null);
-  const [edit, setEdit] = useState<{
-    baris: number;
-    sidik: string;
-    bulan: string[];
-    nama: string;
-    satuan: string;
-  } | null>(null);
+  const [edit, setEdit] = useState<EditPengeluaran | null>(null);
   const [hapus, setHapus] = useState<DataPengeluaran | null>(null);
   const [saveErr, setSaveErr] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
@@ -67,6 +65,8 @@ export default function Page() {
   const modal = useOverlayState();
   const modalEdit = useOverlayState();
   const konfirmasi = useOverlayState();
+
+  const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 
   const bukaEdit = (r: DataPengeluaran) => {
     setSaveErr("");
@@ -76,8 +76,33 @@ export default function Page() {
       bulan: r.bulan.map((b) => (b.jumlah ? String(b.jumlah) : "")),
       nama: r.spesifikasi,
       satuan: r.satuan,
+      kapasitas: null,
     });
     modalEdit.open();
+
+    api
+      .get<StokBarang[]>("/pengeluaran/stok", { params: { kecuali: r.baris } })
+      .then((res) => {
+        const g = res.data.find(
+          (s) =>
+            norm(s.kodeRek) === norm(r.kodeRek) &&
+            norm(s.kodeSub) === norm(r.kodeSub) &&
+            norm(s.namaSub) === norm(r.namaSub) &&
+            norm(s.spesifikasi) === norm(r.spesifikasi) &&
+            norm(s.satuan) === norm(r.satuan),
+        );
+        const l = g?.lapisan.find((x) => Math.abs(x.harga - r.harga) < 0.005);
+        setEdit((s) =>
+          s && s.baris === r.baris
+            ? { ...s, kapasitas: l?.kapasitas ?? [] }
+            : s,
+        );
+      })
+      .catch(() =>
+        setEdit((s) =>
+          s && s.baris === r.baris ? { ...s, kapasitas: [] } : s,
+        ),
+      );
   };
   const tutupEdit = () => {
     modalEdit.close();

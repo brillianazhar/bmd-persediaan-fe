@@ -17,6 +17,7 @@ import {
   Moon,
   PackageMinus,
   PackagePlus,
+  RefreshCw,
   Sun,
 } from "lucide-react";
 import { ubahTema } from "@/lib/theme";
@@ -51,7 +52,7 @@ const MENU = [
   {
     href: "/sinkronisasi",
     label: "Sinkronisasi LRA",
-    icon: <Boxes className="size-4" />,
+    icon: <RefreshCw className="size-4" />,
   },
 ];
 
