@@ -77,6 +77,7 @@ const FormLogin = () => {
         "
         width="200"
         height="200"
+        loading="eager"
       />
       <div className="mr-72 lex flex-col w-1/5">
         <form

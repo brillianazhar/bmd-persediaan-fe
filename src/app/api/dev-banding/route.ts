@@ -22,6 +22,14 @@ export async function GET(req: Request) {
       ],
       listStok: [() => api.listStok(id), () => gas.listStok(id)],
       dashboard: [() => api.dashboard(id), () => gas.dashboard(id)],
+      listStockOpname: [
+        () => api.listStockOpname(id),
+        () => gas.listStockOpname(id),
+      ],
+      listStockOpnameDetail: [
+        () => api.listStockOpnameDetail(id),
+        () => gas.listStockOpnameDetail(id),
+      ],
     };
 
   const hasil: Record<string, string> = {};

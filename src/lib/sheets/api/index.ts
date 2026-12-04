@@ -21,3 +21,4 @@ export {
   type BarisPengeluaran,
   type StokBarang,
 } from "./pengeluaran";
+export { listStockOpname, listStockOpnameDetail } from "./stock-opname";

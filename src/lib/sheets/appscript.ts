@@ -7,6 +7,10 @@ import type {
   StokBarang,
 } from "@/type/pengeluaranType";
 import { DataDashboard } from "@/type/dashboardType";
+import {
+  BarisStockOpname,
+  BarisStockOpnameDetail,
+} from "@/type/stockOpnameType";
 
 type Hasil<T> =
   | { ok: true; data: T; versi?: string }
@@ -126,3 +130,9 @@ export const deletePengeluaran = (id: string, baris: number, sidik: string) =>
 // ---- Dashboard ----
 export const dashboard = (id: string) =>
   panggil<DataDashboard>("dashboard", id);
+
+// ---- Stock Opname ----
+export const listStockOpname = (id: string) =>
+  panggil<BarisStockOpname[]>("listStockOpname", id);
+export const listStockOpnameDetail = (id: string) =>
+  panggil<BarisStockOpnameDetail[]>("listStockOpnameDetail", id);

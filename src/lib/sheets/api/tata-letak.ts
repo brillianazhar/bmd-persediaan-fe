@@ -29,3 +29,7 @@ export const KEL_RANGE = `PENGELUARAN!A${KEL.first}:AJ${KEL.last}`;
 export const LAP_FIRST = 16;
 export const LAP_SCAN_LAST = 400;
 export const RANGE_LAP = `'Lap Pengadaan'!B${LAP_FIRST}:U${LAP_SCAN_LAST}`;
+
+// Stock Opname: baris data pertama (setelah header). Sesuaikan dengan sheet.
+export const SO = { first: 6 }; // sheet "Stock Opname", kolom C sampai H
+export const SOD = { first: 6 }; // sheet "Stock Opname Detail", kolom C sampai J

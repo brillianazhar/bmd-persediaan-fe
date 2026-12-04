@@ -23,6 +23,8 @@ export const {
   editPengeluaran,
   deletePengeluaran,
   dashboard,
+  listStockOpname,
+  listStockOpnameDetail,
 } = b;
 
 export { BULAN } from "./api";
