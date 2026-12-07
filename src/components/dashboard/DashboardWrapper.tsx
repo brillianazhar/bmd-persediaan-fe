@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { api, errMsg, rp } from "@/lib/api";
-import { DashboardResponse } from "@/type/dashboardType";
+import { DataDashboard } from "@/type/dashboardType";
 import { Skeleton, Spinner } from "@heroui/react";
 import RekapNilai from "./RekapNilai";
 import ChartPengadaanPengeluaran from "./ChartPengadaanPengeluaran";
 import RekapSaldoRekening from "./RekapSaldoRekening";
 
 const DashboardWrapper = () => {
-  const [dashboardData, setDashboardData] = useState<DashboardResponse | null>(
+  const [dashboardData, setDashboardData] = useState<DataDashboard | null>(
     null,
   );
   const [err, setErr] = useState("");

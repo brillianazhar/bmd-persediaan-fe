@@ -68,7 +68,7 @@ export default function AppShell({
   const [err, setErr] = useState("");
   const [minimize, setMinimize] = useState<boolean>(sidebarMin);
   const router = useRouter();
-  // const [theme, setTheme] = useState<"light" | "dark">("light");
+
   useEffect(() => {
     api
       .get<UserProfile>("/me")
@@ -80,21 +80,6 @@ export default function AppShell({
           setErr(errMsg(e));
         }
       });
-  }, []);
-
-  useEffect(() => {
-    console.log("AppShell mounted");
-
-    api
-      .get<UserProfile>("/me")
-      .then((r) => setMe(r.data))
-      .catch((e: unknown) => {
-        // ...
-      });
-
-    return () => {
-      console.log("AppShell unmounted");
-    };
   }, []);
 
   const toggleSidebar = () => {
@@ -130,7 +115,8 @@ export default function AppShell({
           {me?.role === "admin" && (
             <Select
               aria-label="Pilih bagian"
-              fullWidth
+              className="w-full"
+              // fullWidth
               value={me.bagian.id}
               onChange={(v) => {
                 localStorage.setItem("bagian", String(v));
@@ -138,8 +124,8 @@ export default function AppShell({
               }}
             >
               <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
+                <Select.Value className="truncate" />
+                {!minimize && <Select.Indicator />}
               </Select.Trigger>
               <Select.Popover>
                 <ListBox>
