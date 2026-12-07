@@ -11,7 +11,12 @@ import {
   BarisStockOpname,
   BarisStockOpnameDetail,
 } from "@/type/stockOpnameType";
-import type { DataLra, InputKeterangan, InputLraBaris } from "@/type/lraType";
+import type {
+  DataLra,
+  DraftLra,
+  InputKeterangan,
+  InputLraBaris,
+} from "@/type/lraType";
 
 type Hasil<T> =
   | { ok: true; data: T; versi?: string }
@@ -156,3 +161,5 @@ export const setKeterangan = (
   oleh: string,
   input: InputKeterangan,
 ) => panggil<{ ok: true }>("setKeterangan", id, { oleh, ...input });
+export const getDraftLra = (id: string, bulan: number) =>
+  panggil<DraftLra>("getDraftLra", id, { bulan });

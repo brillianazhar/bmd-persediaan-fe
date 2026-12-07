@@ -22,4 +22,4 @@ export {
   type StokBarang,
 } from "./pengeluaran";
 export { listStockOpname, listStockOpnameDetail } from "./stock-opname";
-export { getLra, setLra, setKeterangan } from "./lra";
+export { getLra, getDraftLra, setLra, setKeterangan } from "./lra";

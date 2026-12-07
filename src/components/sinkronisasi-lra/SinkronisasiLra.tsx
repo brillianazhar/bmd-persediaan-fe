@@ -8,6 +8,8 @@ import ModalKeteranganLra, {
   selisihTeks,
   TargetKeterangan,
 } from "./ModalKeteranganLra";
+import Link from "next/link";
+import type { UserProfile } from "@/type/layoutType";
 
 const NAMA_BULAN = [
   "Januari",
@@ -40,6 +42,14 @@ const SinkronisasiLra = () => {
   const [ket, setKet] = useState("");
   const modal = useOverlayState();
   const awal = useRef(false);
+
+  const [me, setMe] = useState<UserProfile | null>(null);
+  useEffect(() => {
+    api
+      .get<UserProfile>("/me")
+      .then((r) => setMe(r.data))
+      .catch(() => {});
+  }, []);
 
   const muat = useCallback(() => {
     setErr("");
@@ -97,7 +107,6 @@ const SinkronisasiLra = () => {
     try {
       await api.put("/lra/keterangan", {
         bulan: target.bulan,
-        kodeSub: target.baris.kodeSub,
         kodeRek: target.baris.kodeRek,
         keterangan: ket,
       });
@@ -137,6 +146,13 @@ const SinkronisasiLra = () => {
           >
             <RotateCw className="size-4" />
           </Button>
+          {me?.role === "admin" && (
+            <Link href="/sinkronisasi-lra/kelola">
+              <Button size="sm" variant="secondary" className="rounded-xl">
+                Kelola LRA
+              </Button>
+            </Link>
+          )}
         </div>
 
         {err && (
@@ -238,9 +254,8 @@ const SinkronisasiLra = () => {
                           >
                             <Table.Header>
                               <Table.Column isRowHeader>
-                                Sub kegiatan
+                                Kode rekening
                               </Table.Column>
-                              <Table.Column>Kode rekening</Table.Column>
                               <Table.Column className="text-end">
                                 LRA
                               </Table.Column>
@@ -256,12 +271,9 @@ const SinkronisasiLra = () => {
                               {b.baris.map((r) => {
                                 const beda = Math.abs(r.selisih) >= 0.5;
                                 return (
-                                  <Table.Row
-                                    key={`${r.kodeSub}|${r.kodeRek}`}
-                                    id={`${r.kodeSub}|${r.kodeRek}`}
-                                  >
+                                  <Table.Row key={r.kodeRek} id={r.kodeRek}>
                                     <Table.Cell className="min-w-56">
-                                      {[r.kodeSub, r.namaSub]
+                                      {[r.kodeRek, r.uraian]
                                         .filter(Boolean)
                                         .join(" - ")}
                                     </Table.Cell>

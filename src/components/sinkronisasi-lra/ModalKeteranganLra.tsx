@@ -53,7 +53,7 @@ const ModalKeteranganLra = ({
                   <div className="rounded-lg bg-default p-3">
                     <p className="font-medium">
                       {target.namaBulan} ·{" "}
-                      {[b.kodeSub, b.namaSub].filter(Boolean).join(" - ")}
+                      {[b.kodeRek, b.uraian].filter(Boolean).join(" - ")}
                     </p>
                     <p className="text-muted">
                       {[b.kodeRek, b.uraian].filter(Boolean).join(" - ")}

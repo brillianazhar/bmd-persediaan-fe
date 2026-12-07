@@ -28,6 +28,7 @@ export const {
   getLra,
   setLra,
   setKeterangan,
+  getDraftLra,
 } = b;
 
 export { BULAN } from "./api";

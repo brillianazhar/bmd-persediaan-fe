@@ -1,28 +1,26 @@
 export type BarisLra = {
-  kodeSub: string;
-  namaSub: string;
   kodeRek: string;
   uraian: string;
   lra: number;
   pengadaan: number;
   selisih: number; // lra − pengadaan
-  keterangan: string; // kosong kalau belum diisi atau tidak ada selisih
-  selisihTercatat: number | null; // selisih saat keterangan diisi
-  perluTinjau: boolean; // keterangan ada, tetapi selisih sudah berubah
+  keterangan: string;
+  selisihTercatat: number | null;
+  perluTinjau: boolean;
   oleh: string;
   waktu: string;
 };
 
 export type BulanLra = {
   bulan: number; // 1..12
-  status: "belum" | "sama" | "selisih"; // belum = LRA bulan ini belum diinput admin
+  status: "belum" | "sama" | "selisih";
   diinputOleh: string;
   totalLra: number;
   totalPengadaan: number;
   selisih: number;
-  jumlahSelisih: number; // jumlah baris yang berselisih
-  belumKeterangan: number; // baris berselisih tanpa keterangan, atau keterangannya perlu ditinjau
-  baris: BarisLra[]; // kosong kalau status "belum"
+  jumlahSelisih: number;
+  belumKeterangan: number;
+  baris: BarisLra[];
 };
 
 export type DataLra = {
@@ -30,11 +28,26 @@ export type DataLra = {
   bulanBerjalan: number; // 1..12, zona waktu Jakarta
 };
 
-export type InputLraBaris = { kodeSub: string; kodeRek: string; nilai: number };
+export type InputLraBaris = { kodeRek: string; nilai: number };
 
 export type InputKeterangan = {
   bulan: number;
-  kodeSub: string;
   kodeRek: string;
-  keterangan: string; // kosong = hapus keterangan
+  keterangan: string; // kosong = hapus
+};
+
+// ===== Admin: data mentah untuk input/edit LRA satu bulan =====
+export type BarisDraftLra = {
+  kodeRek: string;
+  uraian: string;
+  pengadaan: number; // nilai pengadaan bulan ini, semua sub kegiatan digabung
+  lra: number; // nilai LRA tersimpan sekarang (0 kalau belum diisi)
+};
+
+export type DraftLra = {
+  bulan: number;
+  sudahDiinput: boolean;
+  diinputOleh: string;
+  baris: BarisDraftLra[]; // kodeRek yang ada pengadaan ATAU sudah ada LRA
+  daftarRekening: { kode: string; uraian: string }[]; // untuk dropdown "tambah kode rekening"
 };
