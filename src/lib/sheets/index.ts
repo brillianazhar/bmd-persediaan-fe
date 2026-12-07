@@ -25,6 +25,9 @@ export const {
   dashboard,
   listStockOpname,
   listStockOpnameDetail,
+  getLra,
+  setLra,
+  setKeterangan,
 } = b;
 
 export { BULAN } from "./api";

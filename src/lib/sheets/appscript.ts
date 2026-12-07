@@ -11,6 +11,7 @@ import {
   BarisStockOpname,
   BarisStockOpnameDetail,
 } from "@/type/stockOpnameType";
+import type { DataLra, InputKeterangan, InputLraBaris } from "@/type/lraType";
 
 type Hasil<T> =
   | { ok: true; data: T; versi?: string }
@@ -136,3 +137,22 @@ export const listStockOpname = (id: string) =>
   panggil<BarisStockOpname[]>("listStockOpname", id);
 export const listStockOpnameDetail = (id: string) =>
   panggil<BarisStockOpnameDetail[]>("listStockOpnameDetail", id);
+
+// ---- Sinkronisasi LRA ----
+export const getLra = (id: string) => panggil<DataLra>("getLra", id);
+export const setLra = (
+  id: string,
+  oleh: string,
+  bulan: number,
+  baris: InputLraBaris[],
+) =>
+  panggil<{ bulan: number; jumlah: number }>("setLra", id, {
+    oleh,
+    bulan,
+    baris,
+  });
+export const setKeterangan = (
+  id: string,
+  oleh: string,
+  input: InputKeterangan,
+) => panggil<{ ok: true }>("setKeterangan", id, { oleh, ...input });

@@ -18,3 +18,6 @@ export const gagal = (e: unknown) => {
 // Kesalahan server → 500
 export const galat = (e: unknown) =>
   NextResponse.json({ error: pesan(e) }, { status: 500 });
+
+export const larang = (pesan = "Hanya admin yang boleh melakukan ini") =>
+  NextResponse.json({ error: pesan }, { status: 403 });
