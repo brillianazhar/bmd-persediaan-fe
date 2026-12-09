@@ -6,16 +6,16 @@ import type { Baris, Master, Sel } from "@/type/sheetsType";
 import type {
   BarisDraftLra,
   BarisLra,
-  BulanLra,
   DataLra,
   DraftLra,
   InputKeterangan,
   InputLraBaris,
+  TriwulanLra,
 } from "@/type/lraType";
 
 const SHEET_LRA = "LRA";
 const HEADER_LRA = [
-  "Bulan",
+  "Triwulan",
   "Kode Rekening",
   "Nilai LRA",
   "Diinput oleh",
@@ -23,7 +23,7 @@ const HEADER_LRA = [
 ];
 const SHEET_KET = "LRA Keterangan";
 const HEADER_KET = [
-  "Bulan",
+  "Triwulan",
   "Kode Rekening",
   "Selisih saat diisi",
   "Keterangan",
@@ -35,9 +35,11 @@ const TOLERANSI = 0.5;
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const teks = (v: Sel) => str(v).trim();
-const kunci = (b: number, rek: string) => `${b}|${rek}`;
-const bulanDari = (v: Sel) => Math.round(num(v));
 const kosongBaris = (x: Baris) => !x.some((v) => ada(v));
+const TGL = /^\d{4}-\d{2}-\d{2}$/;
+
+// Q1=Jan-Mar, Q2=Apr-Jun, Q3=Jul-Sep, Q4=Okt-Des
+const triwulanDariBulan = (bulan: number) => Math.ceil(bulan / 3);
 
 const waktuSekarang = () =>
   `${new Intl.DateTimeFormat("sv-SE", {
@@ -46,12 +48,14 @@ const waktuSekarang = () =>
     timeStyle: "short",
   }).format(new Date())} WIB`;
 
-const bulanBerjalan = () =>
-  Number(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Jakarta",
-      month: "numeric",
-    }).format(new Date()),
+const triwulanBerjalan = () =>
+  triwulanDariBulan(
+    Number(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Jakarta",
+        month: "numeric",
+      }).format(new Date()),
+    ),
   );
 
 const nilaiPengadaan = (o: LapRow) =>
@@ -81,17 +85,17 @@ async function pastikanSheet(id: string, nama: string, header: string[]) {
   ]);
 }
 
-// Nilai pengadaan per kode rekening (semua sub kegiatan digabung), per bulan.
-// Kunci peta: "<bulan>|<kodeRek>"
-function kelompokPengadaan(lap: LapRow[]): Map<string, number> {
-  const peta = new Map<string, number>();
+// Nilai pengadaan per kode rekening, per BULAN (0-based: 0=Jan .. 11=Des)
+function perRekBulanan(lap: LapRow[]): Map<string, number[]> {
+  const peta = new Map<string, number[]>();
   lap.forEach((o) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.tanggal)) return;
-    const b = Number(o.tanggal.slice(5, 7));
+    if (!TGL.test(o.tanggal)) return;
     const rek = teks(o.kodeRek);
     if (!rek) return;
-    const k = kunci(b, rek);
-    peta.set(k, r2((peta.get(k) ?? 0) + nilaiPengadaan(o)));
+    const b = Number(o.tanggal.slice(5, 7)) - 1;
+    const arr = peta.get(rek) ?? Array(12).fill(0);
+    arr[b] = (arr[b] ?? 0) + nilaiPengadaan(o);
+    peta.set(rek, arr);
   });
   return peta;
 }
@@ -103,18 +107,20 @@ function bangunLra(
   m: Master,
 ): DataLra {
   const uraian = new Map(m.rekening.map((r) => [r.kode, r.uraian]));
-  const peng = kelompokPengadaan(lap);
+  const pengBulanan = perRekBulanan(lap);
 
-  const lra = new Map<string, number>();
-  const diinput = new Map<number, string>(); // bulan -> diinput oleh
+  // Nilai LRA mentah per rek, per triwulan (index 0..3)
+  const lraTriwulan = new Map<string, number[]>();
+  const diinput = new Map<number, string>(); // triwulan -> diinput oleh
   lraRows.forEach((x) => {
-    const b = bulanDari(x[0]);
-    if (b < 1 || b > 12) return;
-    if (!diinput.has(b)) diinput.set(b, teks(x[3]));
+    const t = Math.round(num(x[0]));
+    if (t < 1 || t > 4) return;
+    if (!diinput.has(t)) diinput.set(t, teks(x[3]));
     const rek = teks(x[1]);
     if (!rek) return; // penanda "LRA nihil"
-    const k = kunci(b, rek);
-    lra.set(k, r2((lra.get(k) ?? 0) + num(x[2])));
+    const arr = lraTriwulan.get(rek) ?? Array(4).fill(0);
+    arr[t - 1] = (arr[t - 1] ?? 0) + num(x[2]);
+    lraTriwulan.set(rek, arr);
   });
 
   const ket = new Map<
@@ -122,10 +128,10 @@ function bangunLra(
     { keterangan: string; tercatat: number | null; oleh: string; waktu: string }
   >();
   ketRows.forEach((x) => {
-    const b = bulanDari(x[0]);
+    const t = Math.round(num(x[0]));
     const isi = teks(x[3]);
-    if (b < 1 || b > 12 || !isi) return;
-    ket.set(kunci(b, teks(x[1])), {
+    if (t < 1 || t > 4 || !isi) return;
+    ket.set(`${t}|${teks(x[1])}`, {
       keterangan: isi,
       tercatat: ada(x[2]) ? num(x[2]) : null,
       oleh: teks(x[4]),
@@ -133,22 +139,31 @@ function bangunLra(
     });
   });
 
-  const bulan: BulanLra[] = [];
-  for (let b = 1; b <= 12; b++) {
-    const sudahLra = diinput.has(b);
-    const totalPeng = r2(
-      Array.from(peng.entries())
-        .filter(([k]) => k.startsWith(`${b}|`))
-        .reduce((a, [, v]) => a + v, 0),
+  const semuaRek = new Set<string>([
+    ...pengBulanan.keys(),
+    ...lraTriwulan.keys(),
+  ]);
+  const triwulan: TriwulanLra[] = [];
+
+  for (let t = 1; t <= 4; t++) {
+    const sudah = diinput.has(t);
+    const bulanAkhir = t * 3; // kumulatif s.d. bulan ke-(t*3)
+
+    const totalPengThisQ = r2(
+      Array.from(pengBulanan.values()).reduce(
+        (a, arr) =>
+          a + arr.slice((t - 1) * 3, t * 3).reduce((x, y) => x + y, 0),
+        0,
+      ),
     );
 
-    if (!sudahLra) {
-      bulan.push({
-        bulan: b,
+    if (!sudah) {
+      triwulan.push({
+        triwulan: t,
         status: "belum",
         diinputOleh: "",
         totalLra: 0,
-        totalPengadaan: totalPeng,
+        totalPengadaan: totalPengThisQ,
         selisih: 0,
         jumlahSelisih: 0,
         belumKeterangan: 0,
@@ -157,24 +172,28 @@ function bangunLra(
       continue;
     }
 
-    const semua = new Set<string>();
-    peng.forEach(
-      (_, k) => k.startsWith(`${b}|`) && semua.add(k.split("|")[1]!),
-    );
-    lra.forEach((_, k) => k.startsWith(`${b}|`) && semua.add(k.split("|")[1]!));
-
-    const baris: BarisLra[] = Array.from(semua)
+    const baris: BarisLra[] = Array.from(semuaRek)
       .map((rek) => {
-        const lraV = lra.get(kunci(b, rek)) ?? 0;
-        const pengV = peng.get(kunci(b, rek)) ?? 0;
-        const selisih = r2(lraV - pengV);
+        const bln = pengBulanan.get(rek) ?? Array(12).fill(0);
+        const lraArr = lraTriwulan.get(rek) ?? Array(4).fill(0);
+        const pengadaanThisQ = r2(
+          bln.slice((t - 1) * 3, t * 3).reduce((a, b) => a + b, 0),
+        );
+        const pengadaanKum = r2(
+          bln.slice(0, bulanAkhir).reduce((a, b) => a + b, 0),
+        );
+        const lraThisQ = r2(lraArr[t - 1] ?? 0);
+        const lraKum = r2(lraArr.slice(0, t).reduce((a, b) => a + b, 0));
+        const selisih = r2(lraKum - pengadaanKum);
         const berselisih = Math.abs(selisih) >= TOLERANSI;
-        const kt = berselisih ? ket.get(kunci(b, rek)) : undefined;
+        const kt = berselisih ? ket.get(`${t}|${rek}`) : undefined;
         return {
           kodeRek: rek,
           uraian: uraian.get(rek) ?? "",
-          lra: lraV,
-          pengadaan: pengV,
+          lra: lraThisQ,
+          pengadaan: pengadaanThisQ,
+          lraKumulatif: lraKum,
+          pengadaanKumulatif: pengadaanKum,
           selisih,
           keterangan: kt?.keterangan ?? "",
           selisihTercatat: kt?.tercatat ?? null,
@@ -186,25 +205,28 @@ function bangunLra(
           waktu: kt?.waktu ?? "",
         };
       })
-      .filter((r) => r.lra !== 0 || r.pengadaan !== 0)
+      .filter((r) => r.lraKumulatif !== 0 || r.pengadaanKumulatif !== 0)
       .sort((a, c) => a.kodeRek.localeCompare(c.kodeRek));
 
     const beda = baris.filter((r) => Math.abs(r.selisih) >= TOLERANSI);
-    const totalLra = r2(baris.reduce((a, r) => a + r.lra, 0));
-    bulan.push({
-      bulan: b,
+    const totalLra = r2(baris.reduce((a, r) => a + r.lraKumulatif, 0));
+    const totalPengadaan = r2(
+      baris.reduce((a, r) => a + r.pengadaanKumulatif, 0),
+    );
+    triwulan.push({
+      triwulan: t,
       status: beda.length ? "selisih" : "sama",
-      diinputOleh: diinput.get(b) ?? "",
+      diinputOleh: diinput.get(t) ?? "",
       totalLra,
-      totalPengadaan: totalPeng,
-      selisih: r2(totalLra - totalPeng),
+      totalPengadaan,
+      selisih: r2(totalLra - totalPengadaan),
       jumlahSelisih: beda.length,
       belumKeterangan: beda.filter((r) => !r.keterangan || r.perluTinjau)
         .length,
       baris,
     });
   }
-  return { bulan, bulanBerjalan: bulanBerjalan() };
+  return { triwulan, triwulanBerjalan: triwulanBerjalan() };
 }
 
 async function bacaSemua(id: string) {
@@ -217,57 +239,62 @@ async function bacaSemua(id: string) {
   return { lap: daftarLap(lap), lraRows, ketRows, m };
 }
 
-// ===== Baca (user dan admin): perbandingan 12 bulan =====
+// ===== Baca (user dan admin): perbandingan 4 triwulan, kumulatif =====
 export async function getLra(id: string): Promise<DataLra> {
   const { lap, lraRows, ketRows, m } = await bacaSemua(id);
   return bangunLra(lap, lraRows, ketRows, m);
 }
 
-// ===== Admin: data untuk layar input/edit LRA satu bulan =====
+// ===== Admin: data untuk layar input/edit LRA satu triwulan (nilai per-triwulan, bukan kumulatif) =====
 export async function getDraftLra(
   id: string,
-  bulan: number,
+  triwulan: number,
 ): Promise<DraftLra> {
-  if (!Number.isInteger(bulan) || bulan < 1 || bulan > 12)
-    throw new Error("Bulan tidak valid");
+  if (!Number.isInteger(triwulan) || triwulan < 1 || triwulan > 4)
+    throw new Error("Triwulan tidak valid");
   const [lap, lraRows, m] = await Promise.all([
     bacaLap(id).then(daftarLap),
     bacaTabel(id, SHEET_LRA, "E"),
     master(id),
   ]);
   const uraian = new Map(m.rekening.map((r) => [r.kode, r.uraian]));
-  const peng = kelompokPengadaan(lap);
+  const pengBulanan = perRekBulanan(lap);
 
   const lra = new Map<string, number>();
   let sudahDiinput = false;
   let diinputOleh = "";
   lraRows.forEach((x) => {
-    const b = bulanDari(x[0]);
-    if (b !== bulan) return;
+    const t = Math.round(num(x[0]));
+    if (t !== triwulan) return;
     sudahDiinput = true;
     if (!diinputOleh) diinputOleh = teks(x[3]);
     const rek = teks(x[1]);
-    if (!rek) return; // penanda "LRA nihil"
+    if (!rek) return; // penanda LRA nihil
     lra.set(rek, r2((lra.get(rek) ?? 0) + num(x[2])));
   });
 
   const semua = new Set<string>();
-  peng.forEach(
-    (_, k) => k.startsWith(`${bulan}|`) && semua.add(k.split("|")[1]!),
-  );
+  const awal = (triwulan - 1) * 3;
+  pengBulanan.forEach((arr, rek) => {
+    if (arr.slice(awal, awal + 3).some((v) => v !== 0)) semua.add(rek);
+  });
   lra.forEach((_, rek) => semua.add(rek));
 
   const baris: BarisDraftLra[] = Array.from(semua)
     .map((rek) => ({
       kodeRek: rek,
       uraian: uraian.get(rek) ?? "",
-      pengadaan: peng.get(kunci(bulan, rek)) ?? 0,
+      pengadaan: r2(
+        (pengBulanan.get(rek) ?? Array(12).fill(0))
+          .slice(awal, awal + 3)
+          .reduce((a, b) => a + b, 0),
+      ),
       lra: lra.get(rek) ?? 0,
     }))
     .sort((a, c) => a.kodeRek.localeCompare(c.kodeRek));
 
   return {
-    bulan,
+    triwulan,
     sudahDiinput,
     diinputOleh,
     baris,
@@ -275,15 +302,15 @@ export async function getDraftLra(
   };
 }
 
-// ===== Admin: simpan (ganti seluruh) LRA satu bulan. Daftar kosong = "LRA nihil". =====
+// ===== Admin: simpan (ganti seluruh) LRA satu triwulan. Daftar kosong = "LRA nihil". =====
 export async function setLra(
   id: string,
   oleh: string,
-  bulan: number,
+  triwulan: number,
   baris: InputLraBaris[],
 ) {
-  if (!Number.isInteger(bulan) || bulan < 1 || bulan > 12)
-    throw new Error("Bulan tidak valid");
+  if (!Number.isInteger(triwulan) || triwulan < 1 || triwulan > 4)
+    throw new Error("Triwulan tidak valid");
   const m = await master(id);
 
   const gab = new Map<string, number>();
@@ -300,17 +327,17 @@ export async function setLra(
   const waktu = waktuSekarang();
   const baru: Sel[][] = gab.size
     ? Array.from(gab.entries()).map(([rek, nilai]) => [
-        bulan,
+        triwulan,
         rek,
         nilai,
         oleh,
         waktu,
       ])
-    : [[bulan, "", 0, oleh, waktu]]; // penanda LRA nihil
+    : [[triwulan, "", 0, oleh, waktu]];
 
   const lama = await bacaTabel(id, SHEET_LRA, "E");
   const lain = lama
-    .filter((x) => !kosongBaris(x) && bulanDari(x[0]) !== bulan)
+    .filter((x) => !kosongBaris(x) && Math.round(num(x[0])) !== triwulan)
     .map((x) => Array.from({ length: 5 }, (_, i) => x[i] ?? ""));
   const semua = [...lain, ...baru].sort(
     (a, b) => num(a[0]) - num(b[0]) || str(a[1]).localeCompare(str(b[1])),
@@ -320,7 +347,7 @@ export async function setLra(
   await tulis(id, [
     { range: `'${SHEET_LRA}'!A2:E${semua.length + 1}`, values: semua },
   ]);
-  return { bulan, jumlah: gab.size };
+  return { triwulan, jumlah: gab.size };
 }
 
 // ===== Isi/ubah/hapus keterangan satu baris selisih =====
@@ -329,15 +356,17 @@ export async function setKeterangan(
   oleh: string,
   input: InputKeterangan,
 ) {
-  const bulan = Number(input.bulan);
+  const triwulan = Number(input.triwulan);
   const rek = teks(input.kodeRek);
   const isi = str(input.keterangan).trim().slice(0, 1000);
-  if (!Number.isInteger(bulan) || bulan < 1 || bulan > 12)
-    throw new Error("Bulan tidak valid");
+  if (!Number.isInteger(triwulan) || triwulan < 1 || triwulan > 4)
+    throw new Error("Triwulan tidak valid");
 
   const { lap, lraRows, ketRows, m } = await bacaSemua(id);
   const data = bangunLra(lap, lraRows, ketRows, m);
-  const baris = data.bulan[bulan - 1]?.baris.find((r) => r.kodeRek === rek);
+  const baris = data.triwulan[triwulan - 1]?.baris.find(
+    (r) => r.kodeRek === rek,
+  );
   if (!baris || Math.abs(baris.selisih) < TOLERANSI)
     throw new Error(
       "Baris ini tidak memiliki selisih, keterangan tidak diperlukan",
@@ -345,7 +374,7 @@ export async function setKeterangan(
 
   await pastikanSheet(id, SHEET_KET, HEADER_KET);
   const ada_ = ketRows.findIndex(
-    (x) => bulanDari(x[0]) === bulan && teks(x[1]) === rek,
+    (x) => Math.round(num(x[0])) === triwulan && teks(x[1]) === rek,
   );
 
   if (!isi) {
@@ -365,7 +394,7 @@ export async function setKeterangan(
   await tulis(id, [
     {
       range: `'${SHEET_KET}'!A${r}:F${r}`,
-      values: [[bulan, rek, baris.selisih, isi, oleh, waktuSekarang()]],
+      values: [[triwulan, rek, baris.selisih, isi, oleh, waktuSekarang()]],
     },
   ]);
   return { ok: true as const };

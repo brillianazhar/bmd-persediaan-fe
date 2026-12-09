@@ -1,9 +1,11 @@
 export type BarisLra = {
   kodeRek: string;
   uraian: string;
-  lra: number;
-  pengadaan: number;
-  selisih: number; // lra − pengadaan
+  lra: number; // nilai triwulan ini saja (raw)
+  pengadaan: number; // nilai triwulan ini saja (raw)
+  lraKumulatif: number; // akumulasi s.d. triwulan ini
+  pengadaanKumulatif: number; // akumulasi s.d. triwulan ini
+  selisih: number; // lraKumulatif − pengadaanKumulatif
   keterangan: string;
   selisihTercatat: number | null;
   perluTinjau: boolean;
@@ -11,12 +13,12 @@ export type BarisLra = {
   waktu: string;
 };
 
-export type BulanLra = {
-  bulan: number; // 1..12
+export type TriwulanLra = {
+  triwulan: number; // 1..4
   status: "belum" | "sama" | "selisih";
   diinputOleh: string;
-  totalLra: number;
-  totalPengadaan: number;
+  totalLra: number; // kumulatif
+  totalPengadaan: number; // kumulatif
   selisih: number;
   jumlahSelisih: number;
   belumKeterangan: number;
@@ -24,30 +26,30 @@ export type BulanLra = {
 };
 
 export type DataLra = {
-  bulan: BulanLra[]; // 12 elemen
-  bulanBerjalan: number; // 1..12, zona waktu Jakarta
+  triwulan: TriwulanLra[]; // 4 elemen
+  triwulanBerjalan: number; // 1..4, zona waktu Jakarta
 };
 
 export type InputLraBaris = { kodeRek: string; nilai: number };
 
 export type InputKeterangan = {
-  bulan: number;
+  triwulan: number;
   kodeRek: string;
   keterangan: string; // kosong = hapus
 };
 
-// ===== Admin: data mentah untuk input/edit LRA satu bulan =====
+// ===== Admin: data mentah untuk input/edit LRA satu triwulan (nilai per-triwulan, bukan kumulatif) =====
 export type BarisDraftLra = {
   kodeRek: string;
   uraian: string;
-  pengadaan: number; // nilai pengadaan bulan ini, semua sub kegiatan digabung
-  lra: number; // nilai LRA tersimpan sekarang (0 kalau belum diisi)
+  pengadaan: number; // nilai pengadaan TRIWULAN INI saja
+  lra: number; // nilai LRA TRIWULAN INI yang tersimpan sekarang (0 kalau belum diisi)
 };
 
 export type DraftLra = {
-  bulan: number;
+  triwulan: number;
   sudahDiinput: boolean;
   diinputOleh: string;
-  baris: BarisDraftLra[]; // kodeRek yang ada pengadaan ATAU sudah ada LRA
-  daftarRekening: { kode: string; uraian: string }[]; // untuk dropdown "tambah kode rekening"
+  baris: BarisDraftLra[];
+  daftarRekening: { kode: string; uraian: string }[];
 };

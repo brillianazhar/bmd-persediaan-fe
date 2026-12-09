@@ -145,15 +145,17 @@ export const listStockOpnameDetail = (id: string) =>
 
 // ---- Sinkronisasi LRA ----
 export const getLra = (id: string) => panggil<DataLra>("getLra", id);
+export const getDraftLra = (id: string, triwulan: number) =>
+  panggil<DraftLra>("getDraftLra", id, { triwulan });
 export const setLra = (
   id: string,
   oleh: string,
-  bulan: number,
+  triwulan: number,
   baris: InputLraBaris[],
 ) =>
-  panggil<{ bulan: number; jumlah: number }>("setLra", id, {
+  panggil<{ triwulan: number; jumlah: number }>("setLra", id, {
     oleh,
-    bulan,
+    triwulan,
     baris,
   });
 export const setKeterangan = (
@@ -161,5 +163,3 @@ export const setKeterangan = (
   oleh: string,
   input: InputKeterangan,
 ) => panggil<{ ok: true }>("setKeterangan", id, { oleh, ...input });
-export const getDraftLra = (id: string, bulan: number) =>
-  panggil<DraftLra>("getDraftLra", id, { bulan });

@@ -10,8 +10,8 @@ export async function GET(req: Request) {
   if (!c) return tolak();
   if (c.role !== "admin") return larang();
   try {
-    const bulan = Number(url.searchParams.get("bulan"));
-    return NextResponse.json(await getDraftLra(c.b.sheetId, bulan));
+    const triwulan = Number(url.searchParams.get("triwulan"));
+    return NextResponse.json(await getDraftLra(c.b.sheetId, triwulan));
   } catch (e) {
     return galat(e);
   }

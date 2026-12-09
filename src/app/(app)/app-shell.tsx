@@ -50,7 +50,7 @@ const MENU = [
     icon: <Boxes className="size-4" />,
   },
   {
-    href: "/sinkronisasi",
+    href: "/sinkronisasi-lra",
     label: "Sinkronisasi LRA",
     icon: <RefreshCw className="size-4" />,
   },

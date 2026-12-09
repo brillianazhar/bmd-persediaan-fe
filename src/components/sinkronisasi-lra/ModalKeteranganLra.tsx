@@ -6,8 +6,8 @@ import type { OverlayState } from "@/type/pengadaanType";
 import type { BarisLra } from "@/type/lraType";
 
 export type TargetKeterangan = {
-  bulan: number;
-  namaBulan: string;
+  triwulan: number;
+  namaTriwulan: string;
   baris: BarisLra;
 };
 
@@ -52,20 +52,19 @@ const ModalKeteranganLra = ({
                 <div className="space-y-3 text-sm">
                   <div className="rounded-lg bg-default p-3">
                     <p className="font-medium">
-                      {target.namaBulan} ·{" "}
-                      {[b.kodeRek, b.uraian].filter(Boolean).join(" - ")}
-                    </p>
-                    <p className="text-muted">
+                      {target.namaTriwulan} ·{" "}
                       {[b.kodeRek, b.uraian].filter(Boolean).join(" - ")}
                     </p>
                     <div className="mt-2 grid grid-cols-3 gap-2 tabular-nums">
                       <div>
-                        <p className="text-muted">LRA</p>
-                        <p className="font-semibold">Rp {rp(b.lra)}</p>
+                        <p className="text-muted">LRA (kumulatif)</p>
+                        <p className="font-semibold">Rp {rp(b.lraKumulatif)}</p>
                       </div>
                       <div>
-                        <p className="text-muted">Pengadaan</p>
-                        <p className="font-semibold">Rp {rp(b.pengadaan)}</p>
+                        <p className="text-muted">Pengadaan (kumulatif)</p>
+                        <p className="font-semibold">
+                          Rp {rp(b.pengadaanKumulatif)}
+                        </p>
                       </div>
                       <div>
                         <p className="text-muted">Selisih</p>

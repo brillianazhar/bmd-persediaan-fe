@@ -15,20 +15,20 @@ export async function GET(req: Request) {
   }
 }
 
-// Admin: isi/ganti LRA satu bulan. Body: { bulan, baris: [{ kodeSub, kodeRek, nilai }] }
+// Admin: isi/ganti LRA satu triwulan. Body: { triwulan, baris: [{ kodeRek, nilai }] }
 // baris kosong = LRA nihil
 export async function PUT(req: Request) {
   const c = await resolveBagian(new URL(req.url).searchParams.get("bagian"));
   if (!c) return tolak();
   if (c.role !== "admin") return larang();
   try {
-    const body = (await req.json()) as { bulan?: unknown; baris?: unknown };
+    const body = (await req.json()) as { triwulan?: unknown; baris?: unknown };
     const baris = Array.isArray(body.baris)
       ? (body.baris as InputLraBaris[])
       : [];
     return NextResponse.json(
       await serial(c.b.sheetId, () =>
-        setLra(c.b.sheetId, c.username, Number(body.bulan), baris),
+        setLra(c.b.sheetId, c.username, Number(body.triwulan), baris),
       ),
     );
   } catch (e) {

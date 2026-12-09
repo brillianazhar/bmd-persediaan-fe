@@ -11,8 +11,7 @@ export async function PUT(req: Request) {
   try {
     const b = (await req.json()) as Partial<InputKeterangan>;
     const input: InputKeterangan = {
-      bulan: Number(b.bulan),
-      kodeSub: String(b.kodeSub ?? ""),
+      triwulan: Number(b.triwulan),
       kodeRek: String(b.kodeRek ?? ""),
       keterangan: String(b.keterangan ?? ""),
     };
