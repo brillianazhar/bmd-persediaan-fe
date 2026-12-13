@@ -89,10 +89,10 @@ export default function AppShell({
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden">
-      <div className="ml-3 h-full flex items-center py-15">
+    <div className="flex h-screen max-h-screen w-screen overflow-hidden">
+      <div className="ml-3 h-full flex items-center">
         <div
-          className={`h-full flex flex-col gap-y-5 bg-surface ${minimize ? "w-18 rounded-2xl py-5 px-4" : "w-50 rounded-xl p-5"} drop-shadow-sm transition-all duration-300`}
+          className={`h-auto flex flex-col gap-y-5 bg-surface ${minimize ? "w-18 rounded-2xl py-5 px-4" : "w-50 rounded-xl p-5"} drop-shadow-sm transition-all duration-300`}
         >
           <div className="flex flex-col justify-between items-center gap-y-2">
             <p className="text-lg font-semibold text-accent">
@@ -117,6 +117,7 @@ export default function AppShell({
               aria-label="Pilih bagian"
               className="w-full"
               // fullWidth
+              variant="secondary"
               value={me.bagian.id}
               onChange={(v) => {
                 localStorage.setItem("bagian", String(v));
@@ -127,10 +128,15 @@ export default function AppShell({
                 <Select.Value className="truncate" />
                 {!minimize && <Select.Indicator />}
               </Select.Trigger>
-              <Select.Popover>
+              <Select.Popover className="rounded-xl">
                 <ListBox>
                   {me.daftar.map((b) => (
-                    <ListBox.Item key={b.id} id={b.id} textValue={b.nama}>
+                    <ListBox.Item
+                      className="rounded-xl"
+                      key={b.id}
+                      id={b.id}
+                      textValue={b.nama}
+                    >
                       {b.nama}
                       <ListBox.ItemIndicator />
                     </ListBox.Item>
@@ -139,7 +145,7 @@ export default function AppShell({
               </Select.Popover>
             </Select>
           )}
-          <div className="flex flex-col gap-y-3">
+          <div className="flex flex-col gap-y-2">
             <div>
               <Separator />
             </div>
@@ -150,7 +156,7 @@ export default function AppShell({
               <Separator />
             </div>
           </div>
-          <nav className="w-full flex flex-col gap-3">
+          <nav className="w-full flex flex-col gap-3 overflow-y-auto max-h-70">
             {MENU.map((m) => (
               <Button
                 key={m.href}
@@ -175,8 +181,8 @@ export default function AppShell({
             <Button
               variant="ghost"
               aria-label="Ganti tema"
-              className={`transition-all duration-300 ${!minimize && "w-full px-3 py-2 rounded-xl"} text-sm font-medium`}
-              isIconOnly
+              className={`transition-all duration-300 ${!minimize ? "w-full px-3 py-2 rounded-xl" : ""} text-sm font-medium`}
+              isIconOnly={minimize}
               onPress={ubahTema}
             >
               <Moon className="hidden size-4 dark:block" />

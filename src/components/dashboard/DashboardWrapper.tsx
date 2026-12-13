@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, errMsg, rp } from "@/lib/api";
+import { api, errMsg } from "@/lib/api";
 import { DataDashboard } from "@/type/dashboardType";
-import { Skeleton, Spinner } from "@heroui/react";
+import { Skeleton } from "@heroui/react";
 import RekapNilai from "./RekapNilai";
 import ChartPengadaanPengeluaran from "./ChartPengadaanPengeluaran";
 import RekapSaldoRekening from "./RekapSaldoRekening";

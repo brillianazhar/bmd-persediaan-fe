@@ -86,7 +86,7 @@ const RekapSaldoRekening = ({ data }: { data: DataDashboard | null }) => {
 
       <Card.Content>
         <Table>
-          <Table.ScrollContainer>
+          <Table.ScrollContainer className="max-h-100">
             <Table.Content
               aria-label="Saldo per kode rekening"
               className=""
@@ -94,7 +94,7 @@ const RekapSaldoRekening = ({ data }: { data: DataDashboard | null }) => {
               onExpandedChange={setExpandedKeys}
               treeColumn="kode"
             >
-              <Table.Header>
+              <Table.Header className="sticky top-0 z-10">
                 <Table.Column isRowHeader id="kode">
                   Kode rekening
                 </Table.Column>
@@ -123,6 +123,7 @@ const RekapSaldoRekening = ({ data }: { data: DataDashboard | null }) => {
                 renderEmptyState={() => (
                   <p className="p-4 text-center text-muted">Belum ada data</p>
                 )}
+                className="h-10 overflow-hidden"
               >
                 {renderExpandableRow}
               </Table.Body>
