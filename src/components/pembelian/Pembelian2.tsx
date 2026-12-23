@@ -146,7 +146,7 @@ const Pembelian2 = () => {
   const jumlahItem = tampil.length;
 
   return (
-    <div className="h-full w-full overflow-hidden flex flex-col gap-y-4 rounded-lg bg-white p-5">
+    <div className="h-full w-full min-w-0 min-h-0 overflow-hidden flex flex-col gap-y-4 rounded-lg bg-white p-5">
       <div>
         <h1 className="text-2xl font-semibold">Pembelian</h1>
         <p className="text-muted">
@@ -269,8 +269,8 @@ const Pembelian2 = () => {
           <Spinner size="sm" /> Memuat data…
         </div>
       ) : (
-        <div className="flex overflow-auto rounded-lg border border-default">
-          <table className="w-full border-separate border-spacing-0 text-sm">
+        <div className="flex-1 min-h-0 min-w-0 overflow-auto rounded-lg border border-default">
+          <table className="w-full min-w-max border-separate border-spacing-0 text-sm">
             <thead className="sticky top-0 z-20 bg-default">
               <tr>
                 <th
@@ -348,14 +348,11 @@ const Pembelian2 = () => {
                 return (
                   <FragmentGrup key={kunciSub}>
                     <tr
-                      className="cursor-pointer bg-accent/10 font-semibold"
+                      className="cursor-pointer bg-gray-300 font-semibold"
                       onClick={() => toggle(kunciSub)}
                     >
-                      <td
-                        colSpan={lebarKolom - 1}
-                        className="sticky left-0 border-b border-default p-2"
-                      >
-                        <span className="inline-flex items-center gap-2">
+                      <td className="sticky left-0 z-10 bg-gray-300 p-2">
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap">
                           {subTutup ? (
                             <ChevronRight className="size-4" />
                           ) : (
@@ -364,7 +361,10 @@ const Pembelian2 = () => {
                           {g.kodeSub} · {g.namaSub}
                         </span>
                       </td>
-                      <td className="text-end pr-2 text-muted">
+
+                      <td colSpan={lebarKolom - 2} className="bg-gray-300" />
+
+                      <td className="text-end pr-2 text-muted bg-gray-300 whitespace-nowrap">
                         Rp {rp(g.total)}
                       </td>
                     </tr>
@@ -376,14 +376,11 @@ const Pembelian2 = () => {
                         return (
                           <FragmentGrup key={kunciRek}>
                             <tr
-                              className="cursor-pointer bg-default/60"
+                              className="cursor-pointer bg-gray-200"
                               onClick={() => toggle(kunciRek)}
                             >
-                              <td
-                                colSpan={lebarKolom - 1}
-                                className="sticky left-0 z-10 border-b border-default p-2 pl-6"
-                              >
-                                <span className="inline-flex items-center gap-2">
+                              <td className="sticky left-0 z-10 bg-gray-200 p-2 pl-6">
+                                <span className="inline-flex items-center gap-2 whitespace-nowrap">
                                   {rekTutup ? (
                                     <ChevronRight className="size-3" />
                                   ) : (
@@ -397,8 +394,14 @@ const Pembelian2 = () => {
                                   )}
                                 </span>
                               </td>
-                              <td className="text-end pr-2 text-muted">
-                                <span>Rp {rp(k.total)}</span>
+
+                              <td
+                                colSpan={lebarKolom - 2}
+                                className="bg-gray-200"
+                              />
+
+                              <td className="text-end pr-2 text-muted bg-gray-200 whitespace-nowrap">
+                                Rp {rp(k.total)}
                               </td>
                             </tr>
 
@@ -408,7 +411,7 @@ const Pembelian2 = () => {
                                   key={r.baris}
                                   className="hover:bg-default/40"
                                 >
-                                  <td className="sticky left-0 z-10 border-b border-r border-default bg-white p-2 pl-10 font-medium">
+                                  <td className="sticky left-0 z-10 border-b border-r border-default bg-white p-2 pl-10">
                                     {r.spesifikasi}
                                   </td>
                                   <td className="border-b border-r border-default p-2 text-center">

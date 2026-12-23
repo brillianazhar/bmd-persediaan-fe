@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { Button, ListBox, Select, Separator } from "@heroui/react";
+import { Button, ListBox, Select, Separator, Spinner } from "@heroui/react";
 import { api, errMsg } from "@/lib/api";
 import { UserProfile } from "@/type/layoutType";
 import axios from "axios";
@@ -89,10 +89,10 @@ export default function AppShell({
   };
 
   return (
-    <div className="flex h-screen max-h-screen w-screen overflow-hidden">
+    <div className="flex h-screen max-h-screen w-full overflow-hidden">
       <div className="ml-3 h-full flex items-center">
         <div
-          className={`h-auto flex flex-col gap-y-5 bg-surface ${minimize ? "w-18 rounded-2xl py-5 px-4" : "w-50 rounded-xl p-5"} drop-shadow-sm transition-all duration-300`}
+          className={`h-auto flex flex-col gap-y-5 bg-surface shrink-0 ${minimize ? "w-18 rounded-2xl py-5 px-4" : "w-50 rounded-xl p-5"} drop-shadow-sm transition-all duration-300`}
         >
           <div className="flex flex-col justify-between items-center gap-y-2">
             <p className="text-lg font-semibold text-accent">
@@ -150,7 +150,11 @@ export default function AppShell({
               <Separator />
             </div>
             <div className="w-full flex items-center justify-center">
-              <p className="truncate text-sm">{me?.nama || me?.username}</p>
+              {me ? (
+                <p className="truncate text-sm">{me?.nama || me?.username}</p>
+              ) : (
+                <Spinner size="sm" />
+              )}
             </div>
             <div>
               <Separator />
@@ -200,7 +204,7 @@ export default function AppShell({
           </div>
         </div>
       </div>
-      <div className="flex flex-col w-full h-screen">
+      {/* <div className="flex flex-col w-full h-screen">
         {err ? (
           <p
             role="alert"
@@ -210,6 +214,20 @@ export default function AppShell({
           </p>
         ) : (
           <div className="overflow-auto">{children}</div>
+        )}
+      </div> */}
+      <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
+        {err ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-danger p-4 text-danger"
+          >
+            {err}
+          </p>
+        ) : (
+          <main className="flex-1 min-w-0 min-h-0 overflow-auto">
+            {children}
+          </main>
         )}
       </div>
     </div>
