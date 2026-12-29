@@ -6,19 +6,18 @@ import { api, errMsg, rp } from "@/lib/api";
 import type { DataMaster } from "@/type/pengadaanType";
 import type { PembelianRow } from "@/type/pembelianType";
 
-type BlokPem = { qty: number; harga: number; total: number };
-const kosongBlok: BlokPem = { qty: 0, harga: 0, total: 0 };
+type BlokPem = { qty: number; total: number };
+const kosongBlok: BlokPem = { qty: 0, total: 0 };
 
 // k = -1 saldo awal, 0..11 Januari..Desember
 const ambil = (r: PembelianRow, k: number): BlokPem => {
   if (k < 0) {
     const a = r.saldoAwal;
-    return a ? { qty: a.jumlah, harga: a.harga, total: a.total } : kosongBlok;
+    return a ? { qty: a.jumlah, total: a.total } : kosongBlok;
   }
   const b = r.bulan?.[k];
   if (!b) return kosongBlok;
-  // API tidak mengirim harga per bulan, pakai harga satuan baris
-  return { qty: b.jumlah, harga: b.jumlah > 0 ? r.harga : 0, total: b.total };
+  return { qty: b.jumlah, total: b.total };
 };
 
 const totalBeli = (r: PembelianRow) =>
@@ -99,7 +98,7 @@ const Pembelian2 = () => {
     return semua.filter((k) =>
       (rows || []).some((r) => {
         const d = ambil(r, k);
-        return d.qty > 0 || d.harga > 0;
+        return d.qty > 0 || d.total > 0;
       }),
     );
   }, [rows, sembunyiKosong]);
@@ -136,8 +135,9 @@ const Pembelian2 = () => {
       return n;
     });
 
+  // 3 kolom tetap (Nama Barang, Satuan, Harga) + blok (2 terbuka / 1 ciut) + 1 (Total)
   const lebarKolom =
-    2 + blokAktif.reduce((a, k) => a + (ciut.has(k) ? 1 : 3), 0) + 1;
+    3 + blokAktif.reduce((a, k) => a + (ciut.has(k) ? 1 : 2), 0) + 1;
   const namaRek = (kode: string) =>
     m.rekening.find((r) => r.kode === kode)?.uraian ?? "";
   const judul = (k: number) => (k < 0 ? "Saldo Awal" : BLN[k]);
@@ -146,7 +146,7 @@ const Pembelian2 = () => {
   const jumlahItem = tampil.length;
 
   return (
-    <div className="h-full w-full min-w-0 min-h-0 overflow-hidden flex flex-col gap-y-4 rounded-lg bg-white p-5">
+    <div className="h-full w-full min-w-0 min-h-0 overflow-hidden flex flex-col gap-y-4 rounded-lg bg-surface p-5">
       <div>
         <h1 className="text-2xl font-semibold">Pembelian</h1>
         <p className="text-muted">
@@ -285,10 +285,16 @@ const Pembelian2 = () => {
                 >
                   Satuan
                 </th>
+                <th
+                  rowSpan={2}
+                  className="border-b border-r border-default p-2 text-right"
+                >
+                  Harga
+                </th>
                 {blokAktif.map((k) => (
                   <th
                     key={k}
-                    colSpan={ciut.has(k) ? 1 : 3}
+                    colSpan={ciut.has(k) ? 1 : 2}
                     className="cursor-pointer select-none border-b border-r border-default p-2 text-center"
                     onClick={() => toggleBulan(k)}
                     title="Klik untuk ciutkan / perluas"
@@ -317,10 +323,10 @@ const Pembelian2 = () => {
                       Total
                     </th>
                   ) : (
-                    ["Jumlah", "Harga", "Total"].map((h, i) => (
+                    ["Jumlah", "Total"].map((h, i) => (
                       <th
                         key={`${k}-${h}`}
-                        className={`border-b border-default p-2 text-right font-medium ${i === 2 ? "border-r" : ""}`}
+                        className={`border-b border-default p-2 text-right font-medium ${i === 1 ? "border-r" : ""}`}
                       >
                         {h}
                       </th>
@@ -411,39 +417,30 @@ const Pembelian2 = () => {
                                   key={r.baris}
                                   className="hover:bg-default/40"
                                 >
-                                  <td className="sticky left-0 z-10 border-b border-r border-default bg-white p-2 pl-10">
+                                  <td className="sticky left-0 z-10 border-b border-r border-default bg-surface p-2 pl-10">
                                     {r.spesifikasi}
                                   </td>
                                   <td className="border-b border-r border-default p-2 text-center">
                                     {r.satuan}
                                   </td>
+                                  <td className="border-b border-r border-default p-2 text-right tabular-nums">
+                                    <Angka v={r.harga} />
+                                  </td>
                                   {blokAktif.map((b) => {
                                     const d = ambil(r, b);
-                                    const isi = d.qty > 0 || d.harga > 0;
-                                    // const bg = isi ? "bg-accent/5" : "";
-                                    const bg = isi ? "" : "";
                                     return ciut.has(b) ? (
                                       <td
                                         key={b}
-                                        className={`border-b border-r border-default p-2 text-right tabular-nums ${bg}`}
+                                        className="border-b border-r border-default p-2 text-right tabular-nums"
                                       >
                                         <Angka v={d.total} />
                                       </td>
                                     ) : (
                                       <FragmentGrup key={b}>
-                                        <td
-                                          className={`border-b border-default p-2 text-right tabular-nums ${bg}`}
-                                        >
+                                        <td className="border-b border-default p-2 text-right tabular-nums">
                                           <Angka v={d.qty} />
                                         </td>
-                                        <td
-                                          className={`border-b border-default p-2 text-right tabular-nums ${bg}`}
-                                        >
-                                          <Angka v={d.harga} />
-                                        </td>
-                                        <td
-                                          className={`border-b border-r border-default p-2 text-right font-medium tabular-nums ${bg}`}
-                                        >
+                                        <td className="border-b border-r border-default p-2 text-right font-medium tabular-nums">
                                           <Angka v={d.total} />
                                         </td>
                                       </FragmentGrup>

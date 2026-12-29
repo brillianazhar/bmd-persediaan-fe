@@ -168,15 +168,23 @@ const StockOpname = () => {
 
         <Tabs className="w-full">
           <div className="flex justify-between">
-            <Tabs.ListContainer className="w-100">
+            <Tabs.ListContainer className="w-100 rounded-xl">
               <Tabs.List aria-label="Options">
-                <Tabs.Tab id="gabungan" onPress={() => setTab("gabungan")}>
+                <Tabs.Tab
+                  className={`${tab == "gabungan" ? "font-medium" : "font-normal"}`}
+                  id="gabungan"
+                  onPress={() => setTab("gabungan")}
+                >
                   Stock Opname
-                  <Tabs.Indicator />
+                  <Tabs.Indicator className="rounded-xl" />
                 </Tabs.Tab>
-                <Tabs.Tab id="detail" onPress={() => setTab("detail")}>
+                <Tabs.Tab
+                  className={`${tab == "detail" ? "font-medium" : "font-normal"}`}
+                  id="detail"
+                  onPress={() => setTab("detail")}
+                >
                   Stock Opname Detail
-                  <Tabs.Indicator />
+                  <Tabs.Indicator className="rounded-xl" />
                 </Tabs.Tab>
               </Tabs.List>
               <Button

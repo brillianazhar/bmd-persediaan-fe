@@ -18,6 +18,7 @@ import {
   PackageMinus,
   PackagePlus,
   RefreshCw,
+  Summary,
   Sun,
 } from "lucide-react";
 import { ubahTema } from "@/lib/theme";
@@ -53,6 +54,12 @@ const MENU = [
     href: "/sinkronisasi-lra",
     label: "Sinkronisasi LRA",
     icon: <RefreshCw className="size-4" />,
+  },
+  {
+    href: "/rekap",
+    label: "Rekap Data",
+    icon: <Summary className="size-4" />,
+    roles: ["admin"],
   },
 ];
 
@@ -161,7 +168,25 @@ export default function AppShell({
             </div>
           </div>
           <nav className="w-full flex flex-col gap-3 overflow-y-auto max-h-70">
-            {MENU.map((m) => (
+            {/* {MENU.map((m) => (
+              <Button
+                key={m.href}
+                variant="ghost"
+                isIconOnly={minimize}
+                className={`transition-all duration-300 ${!minimize && "flex justify-start w-full px-3 py-2 rounded-xl"} text-sm font-medium ${path.startsWith(m.href) ? "bg-accent text-accent-foreground" : "hover:bg-default"}`}
+                onPress={() => router.push(m.href)}
+              >
+                {m.icon}
+                <p
+                  className={`transition-all duration-300 ${minimize ? "hidden" : "block"}`}
+                >
+                  {m.label}
+                </p>
+              </Button>
+            ))} */}
+            {MENU.filter(
+              (m) => !m.roles || m.roles.includes(me?.role ?? ""),
+            ).map((m) => (
               <Button
                 key={m.href}
                 variant="ghost"
