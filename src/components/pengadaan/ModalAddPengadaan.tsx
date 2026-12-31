@@ -133,7 +133,7 @@ const ModalAddPengadaan = ({
                   value={f.merek}
                   onChange={(v: string) => set("merek", v)}
                 />
-                <Field
+                {/* <Field
                   label="Kode barang"
                   value={f.kodeBarang}
                   onChange={(v: string) => set("kodeBarang", v)}
@@ -142,7 +142,7 @@ const ModalAddPengadaan = ({
                   label="Nama barang (penggolongan)"
                   value={f.namaBarang}
                   onChange={(v: string) => set("namaBarang", v)}
-                />
+                /> */}
                 <Field
                   label="Satuan"
                   required
