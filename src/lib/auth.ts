@@ -1,7 +1,7 @@
 import CredentialsProvider from "next-auth/providers/credentials";
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import bcrypt from "bcryptjs";
-import { BAGIAN } from "./registry";
+import { getBagianById } from "./registry";
 import { pengguna } from "./users";
 import type { AuthUser, AuthToken, Pengguna } from "@/type/authType";
 import { ResolvedBagian } from "@/type/authType";
@@ -107,9 +107,9 @@ export async function resolveBagian(
 
   if (!u?.username) return null;
 
-  const id = u.role === "admin" ? param || u.bagian || BAGIAN[0]?.id : u.bagian;
+  const id = u.role === "admin" ? param || u.bagian : u.bagian;
 
-  const b = BAGIAN.find((x) => x.id === id);
+  const b = await getBagianById(id);
 
   return b
     ? {

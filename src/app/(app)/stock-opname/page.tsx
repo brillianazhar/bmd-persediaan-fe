@@ -1,13 +1,21 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Accordion, Button, Spinner, Table, Tabs } from "@heroui/react";
-import { ChevronDown, ChevronRight, Download, RotateCw } from "lucide-react";
+import {
+  Accordion,
+  Button,
+  Spinner,
+  Table,
+  Tabs,
+  useOverlayState,
+} from "@heroui/react";
+import { Download } from "lucide-react";
 import { api, errMsg, rp } from "@/lib/api";
 import { unduhXlsx, type KolomUnduh } from "@/lib/unduh";
 import type {
   BarisStockOpname,
   BarisStockOpnameDetail,
 } from "@/type/stockOpnameType";
+import ModalBeritaAcara from "@/components/stock-opname/ModalBeritaAcara";
 
 type Tab = "gabungan" | "detail";
 
@@ -40,9 +48,10 @@ const StockOpname = () => {
   const [tab, setTab] = useState<Tab>("gabungan");
   const [gab, setGab] = useState<BarisStockOpname[] | null>(null);
   const [det, setDet] = useState<BarisStockOpnameDetail[] | null>(null);
-  const [buka, setBuka] = useState<Set<string>>(new Set());
   const [err, setErr] = useState("");
   const [mengunduh, setMengunduh] = useState(false);
+
+  const modalBA = useOverlayState();
 
   const muatGab = useCallback(() => {
     setErr("");
@@ -105,14 +114,6 @@ const StockOpname = () => {
     });
     return Array.from(peta.entries()).map(([key, g]) => ({ key, ...g }));
   }, [det]);
-
-  const toggle = (k: string) =>
-    setBuka((s) => {
-      const n = new Set(s);
-      if (n.has(k)) n.delete(k);
-      else n.add(k);
-      return n;
-    });
 
   async function unduh() {
     setMengunduh(true);
@@ -187,6 +188,8 @@ const StockOpname = () => {
                   <Tabs.Indicator className="rounded-xl" />
                 </Tabs.Tab>
               </Tabs.List>
+            </Tabs.ListContainer>
+            <div className="flex items-center gap-x-2">
               <Button
                 size="sm"
                 variant="primary"
@@ -196,9 +199,17 @@ const StockOpname = () => {
                 onPress={unduh}
               >
                 <Download className="size-4" />
-                Download
+                Stock Opname
               </Button>
-            </Tabs.ListContainer>
+              <Button
+                variant="secondary"
+                className="rounded-xl"
+                onPress={modalBA.open}
+              >
+                <Download className="size-4" />
+                BA Stock Opname
+              </Button>
+            </div>
           </div>
           <Tabs.Panel className="pt-4" id="gabungan">
             {!data ? (
@@ -354,6 +365,8 @@ const StockOpname = () => {
             {err}
           </p>
         )}
+
+        {modalBA.isOpen && <ModalBeritaAcara modal={modalBA} />}
       </div>
     </div>
   );

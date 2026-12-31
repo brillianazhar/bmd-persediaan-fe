@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions, resolveBagian } from "@/lib/auth";
-import { BAGIAN } from "@/lib/registry";
+import { getBagianList } from "@/lib/registry";
+import { Bagian } from "@/type/registryType";
 
 export async function GET(req: Request) {
   const s = await getServerSession(authOptions);
@@ -11,13 +12,14 @@ export async function GET(req: Request) {
 
   const c = await resolveBagian(new URL(req.url).searchParams.get("bagian"));
   if (!c) {
+    const daftarBagian = await getBagianList();
     console.error(
       "[me] bagian tidak ditemukan untuk",
       user.username,
       "| bagian akun:",
       user.bagian,
       "| daftar BAGIAN:",
-      BAGIAN.map((b) => b.id),
+      daftarBagian.map((b: Bagian) => b.id),
     );
     return NextResponse.json(
       {
@@ -33,6 +35,8 @@ export async function GET(req: Request) {
     nama: c.nama,
     bagian: { id: c.b.id, nama: c.b.nama },
     daftar:
-      c.role === "admin" ? BAGIAN.map((b) => ({ id: b.id, nama: b.nama })) : [],
+      c.role === "admin"
+        ? (await getBagianList()).map((b) => ({ id: b.id, nama: b.nama }))
+        : [],
   });
 }

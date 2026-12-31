@@ -23,3 +23,8 @@ export {
 } from "./pengeluaran";
 export { listStockOpname, listStockOpnameDetail } from "./stock-opname";
 export { getLra, getDraftLra, setLra, setKeterangan } from "./lra";
+export {
+  rekapTahunanBagian,
+  type RekapRekening,
+  type BulanRekening,
+} from "./rekap-persediaan";

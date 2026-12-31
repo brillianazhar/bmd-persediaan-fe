@@ -17,6 +17,7 @@ import type {
   InputKeterangan,
   InputLraBaris,
 } from "@/type/lraType";
+import { RekapRekening } from "./api";
 
 type Hasil<T> =
   | { ok: true; data: T; versi?: string }
@@ -142,6 +143,8 @@ export const listStockOpname = (id: string) =>
   panggil<BarisStockOpname[]>("listStockOpname", id);
 export const listStockOpnameDetail = (id: string) =>
   panggil<BarisStockOpnameDetail[]>("listStockOpnameDetail", id);
+export const rekapTahunanBagian = (id: string) =>
+  panggil<RekapRekening[]>("rekapTahunanBagian", id);
 
 // ---- Sinkronisasi LRA ----
 export const getLra = (id: string) => panggil<DataLra>("getLra", id);

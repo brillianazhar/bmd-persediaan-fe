@@ -1,4 +1,4 @@
-import { BAGIAN } from "@/lib/registry";
+import { getBagianList } from "@/lib/registry";
 import { getLra } from "@/lib/sheets";
 
 export type RingkasanBagian = {
@@ -16,8 +16,9 @@ export async function ringkasanSemua(): Promise<RingkasanBagian[]> {
   if (cache && cache.exp > Date.now()) return cache.v;
   const hasil: RingkasanBagian[] = [];
   // 3 bagian sekaligus agar tidak menghabiskan kuota
-  for (let i = 0; i < BAGIAN.length; i += 3) {
-    const kelompok = BAGIAN.slice(i, i + 3);
+  const daftarBagian = await getBagianList();
+  for (let i = 0; i < daftarBagian.length; i += 3) {
+    const kelompok = daftarBagian.slice(i, i + 3);
     const bagian = await Promise.all(
       kelompok.map(async (b): Promise<RingkasanBagian> => {
         try {

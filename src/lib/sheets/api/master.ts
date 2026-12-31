@@ -8,7 +8,7 @@ async function masterBaca(id: string): Promise<Master> {
   const [[nb = [], rek = []], sub] = await Promise.all([
     getMany(
       id,
-      ["'NAMA BARANG'!D2:J1500", "'KODE REK'!B2:C8"],
+      ["'NAMA BARANG'!D2:J1500", "'KODE REK'!B2:C100"],
       "FORMATTED_VALUE",
     ),
     get(id, "'Sub Kegiatan'!A2:B200", "FORMATTED_VALUE").catch((e: unknown) => {

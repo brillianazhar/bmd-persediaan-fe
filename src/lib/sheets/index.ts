@@ -25,6 +25,7 @@ export const {
   dashboard,
   listStockOpname,
   listStockOpnameDetail,
+  rekapTahunanBagian,
   getLra,
   setLra,
   setKeterangan,
