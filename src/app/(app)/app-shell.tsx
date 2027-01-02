@@ -1,7 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Button, ListBox, Select, Separator, Spinner } from "@heroui/react";
 import { api, errMsg } from "@/lib/api";
@@ -9,9 +7,12 @@ import { UserProfile } from "@/type/layoutType";
 import axios from "axios";
 import {
   Boxes,
+  Building2,
   ChevronLeft,
   ChevronRight,
+  CircleUser,
   ClipboardPlus,
+  Layers,
   LayoutGrid,
   LogOut,
   Moon,
@@ -22,6 +23,7 @@ import {
   Sun,
 } from "lucide-react";
 import { ubahTema } from "@/lib/theme";
+import SideNav, { ITEM, fade } from "./SideNav";
 
 const MENU = [
   {
@@ -29,7 +31,6 @@ const MENU = [
     label: "Dashboard",
     icon: <LayoutGrid className="size-4" />,
   },
-  // { href: "/saldo-awal", label: "Saldo Awal" },
   {
     href: "/pengadaan",
     label: "Pengadaan",
@@ -63,6 +64,8 @@ const MENU = [
   },
 ];
 
+let cacheMe: UserProfile | null = null;
+
 export default function AppShell({
   children,
   sidebarMin = false,
@@ -70,16 +73,17 @@ export default function AppShell({
   children: React.ReactNode;
   sidebarMin?: boolean;
 }) {
-  const path = usePathname();
-  const [me, setMe] = useState<UserProfile | null>(null);
+  const [me, setMe] = useState<UserProfile | null>(cacheMe);
   const [err, setErr] = useState("");
   const [minimize, setMinimize] = useState<boolean>(sidebarMin);
-  const router = useRouter();
 
   useEffect(() => {
     api
       .get<UserProfile>("/me")
-      .then((r) => setMe(r.data))
+      .then((r) => {
+        cacheMe = r.data;
+        setMe(r.data);
+      })
       .catch((e: unknown) => {
         if (axios.isAxiosError(e) && e.response?.status === 401) {
           signOut({ callbackUrl: "/login" });
@@ -95,35 +99,38 @@ export default function AppShell({
     document.cookie = `sidebar=${next ? "min" : "open"}; path=/; max-age=31536000; samesite=lax`;
   };
 
+  const nama = me?.nama || me?.username;
+
   return (
     <div className="flex h-screen max-h-screen w-full overflow-hidden">
-      <div className="ml-3 h-full flex items-center">
-        <div
-          className={`h-auto flex flex-col gap-y-5 bg-surface shrink-0 ${minimize ? "w-18 rounded-2xl py-5 px-4" : "w-50 rounded-xl p-5"} drop-shadow-sm transition-all duration-300`}
+      <div className="ml-3 h-full flex items-center py-3">
+        {/* Hanya lebar yang dianimasikan; padding dan radius tetap */}
+        <aside
+          className={`max-h-full flex flex-col gap-y-4 overflow-hidden rounded-2xl bg-surface px-4 py-5 shrink-0 drop-shadow-sm transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${minimize ? "w-18" : "w-56"}`}
         >
-          <div className="flex flex-col justify-between items-center gap-y-2">
-            <p className="text-lg font-semibold text-accent">
-              {minimize ? "F" : "Formada"}
-            </p>
+          <p className="flex shrink-0 items-center justify-center gap-3 px-3 text-lg font-semibold text-accent">
+            <span className={fade(minimize)}>{minimize ? "F" : "Formada"}</span>
+          </p>
+          <div className="w-full flex justify-center">
             <Button
-              className="flex justify-center items-center"
               variant="ghost"
-              isIconOnly
+              aria-label={minimize ? "Perbesar sidebar" : "Perkecil sidebar"}
+              aria-expanded={!minimize}
               onPress={toggleSidebar}
+              isIconOnly
             >
               {minimize ? (
-                <ChevronRight className="size-4" />
+                <ChevronRight className={`size-4`} />
               ) : (
-                <ChevronLeft className="size-4" />
+                <ChevronLeft className={`size-4`} />
               )}
             </Button>
-            {/* <p className="text-sm text-muted">{me?.bagian?.nama ?? "…"}</p> */}
           </div>
+
           {me?.role === "admin" && (
             <Select
               aria-label="Pilih bagian"
-              className="w-full"
-              // fullWidth
+              className="w-full shrink-0"
               variant="secondary"
               value={me.bagian.id}
               onChange={(v) => {
@@ -131,11 +138,14 @@ export default function AppShell({
                 location.reload();
               }}
             >
-              <Select.Trigger>
-                <Select.Value className="truncate" />
-                {!minimize && <Select.Indicator />}
+              <Select.Trigger className="flex h-9 w-full items-center gap-3 overflow-hidden px-3">
+                <Building2 className="size-4 shrink-0" />
+                <Select.Value
+                  className={`min-w-0 flex-1 truncate pr-4 text-left ${fade(minimize)}`}
+                />
+                {!minimize && <Select.Indicator className={fade(minimize)} />}
               </Select.Trigger>
-              <Select.Popover className="rounded-xl">
+              <Select.Popover className="min-w-56 rounded-xl">
                 <ListBox>
                   {me.daftar.map((b) => (
                     <ListBox.Item
@@ -152,95 +162,57 @@ export default function AppShell({
               </Select.Popover>
             </Select>
           )}
-          <div className="flex flex-col gap-y-2">
-            <div>
-              <Separator />
-            </div>
-            <div className="w-full flex items-center justify-center">
-              {me ? (
-                <p className="truncate text-sm">{me?.nama || me?.username}</p>
-              ) : (
-                <Spinner size="sm" />
-              )}
-            </div>
-            <div>
-              <Separator />
-            </div>
+
+          <Separator className="shrink-0" />
+          <div
+            className="flex h-6 shrink-0 items-center gap-3 px-3"
+            title={minimize ? nama : undefined}
+          >
+            {me ? (
+              <CircleUser className="size-4 shrink-0" />
+            ) : (
+              <Spinner size="sm" className="size-4 shrink-0" />
+            )}
+            <span className={`min-w-0 truncate text-sm ${fade(minimize)}`}>
+              {nama}
+            </span>
           </div>
-          <nav className="w-full flex flex-col gap-3 overflow-y-auto max-h-70">
-            {/* {MENU.map((m) => (
-              <Button
-                key={m.href}
-                variant="ghost"
-                isIconOnly={minimize}
-                className={`transition-all duration-300 ${!minimize && "flex justify-start w-full px-3 py-2 rounded-xl"} text-sm font-medium ${path.startsWith(m.href) ? "bg-accent text-accent-foreground" : "hover:bg-default"}`}
-                onPress={() => router.push(m.href)}
-              >
-                {m.icon}
-                <p
-                  className={`transition-all duration-300 ${minimize ? "hidden" : "block"}`}
-                >
-                  {m.label}
-                </p>
-              </Button>
-            ))} */}
-            {MENU.filter(
+          <Separator className="shrink-0" />
+
+          <SideNav
+            minimize={minimize}
+            items={MENU.filter(
               (m) => !m.roles || m.roles.includes(me?.role ?? ""),
-            ).map((m) => (
-              <Button
-                key={m.href}
-                variant="ghost"
-                isIconOnly={minimize}
-                className={`transition-all duration-300 ${!minimize && "flex justify-start w-full px-3 py-2 rounded-xl"} text-sm font-medium ${path.startsWith(m.href) ? "bg-accent text-accent-foreground" : "hover:bg-default"}`}
-                onPress={() => router.push(m.href)}
-              >
-                {m.icon}
-                <p
-                  className={`transition-all duration-300 ${minimize ? "hidden" : "block"}`}
-                >
-                  {m.label}
-                </p>
-              </Button>
-            ))}
-          </nav>
-          <div>
-            <Separator />
-          </div>
-          <div className="mt-auto text-xs text-muted flex flex-col gap-y-2">
+            )}
+          />
+
+          <Separator className="shrink-0" />
+          <div className="flex shrink-0 flex-col gap-y-2 text-muted">
             <Button
               variant="ghost"
               aria-label="Ganti tema"
-              className={`transition-all duration-300 ${!minimize ? "w-full px-3 py-2 rounded-xl" : ""} text-sm font-medium`}
-              isIconOnly={minimize}
+              // className={ITEM}
+              className="w-full flex justify-center"
               onPress={ubahTema}
+              isIconOnly
             >
               <Moon className="hidden size-4 dark:block" />
               <Sun className="size-4 dark:hidden" />
             </Button>
             <Button
               variant="ghost"
-              className={`transition-all duration-300 ${!minimize && "w-full px-3 py-2 rounded-xl"} text-sm font-medium`}
+              aria-label="Keluar"
+              // className={ITEM}
+              className="w-full flex justify-center"
               onPress={() => signOut({ callbackUrl: "/login" })}
-              isIconOnly={minimize}
             >
               <LogOut className="size-4" />
-              {!minimize && <p>Keluar</p>}
+              <span className={fade(minimize)}>Keluar</span>
             </Button>
           </div>
-        </div>
+        </aside>
       </div>
-      {/* <div className="flex flex-col w-full h-screen">
-        {err ? (
-          <p
-            role="alert"
-            className="rounded-lg border border-danger p-4 text-danger"
-          >
-            {err}
-          </p>
-        ) : (
-          <div className="overflow-auto">{children}</div>
-        )}
-      </div> */}
+
       <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
         {err ? (
           <p
