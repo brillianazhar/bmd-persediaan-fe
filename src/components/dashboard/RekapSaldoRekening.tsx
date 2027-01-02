@@ -9,10 +9,31 @@ import {
 import type { Selection } from "@heroui/react";
 import { Button, Card, cn, Table } from "@heroui/react";
 import { ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const RekapSaldoRekening = ({ data }: { data: DataDashboard | null }) => {
   const [expandedKeys, setExpandedKeys] = useState<Selection>(() => new Set());
+
+  const tableRef = useRef<HTMLDivElement>(null);
+  const previousExpandedCount = useRef(0);
+
+  useEffect(() => {
+    const currentCount =
+      expandedKeys === "all"
+        ? (data?.perRekening.length ?? 0)
+        : expandedKeys.size;
+
+    if (currentCount > previousExpandedCount.current) {
+      requestAnimationFrame(() => {
+        tableRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "end",
+        });
+      });
+    }
+
+    previousExpandedCount.current = currentCount;
+  }, [expandedKeys, data]);
 
   // Render baris anak (bulanan)
   const renderChildRow = (r: DataBulanan, kode: string) => (
@@ -81,12 +102,12 @@ const RekapSaldoRekening = ({ data }: { data: DataDashboard | null }) => {
   return (
     <Card className="rounded-lg">
       <Card.Header>
-        <Card.Title>Saldo per kode rekening</Card.Title>
+        <Card.Title>Rekap Saldo Persediaan</Card.Title>
       </Card.Header>
 
       <Card.Content>
-        <Table>
-          <Table.ScrollContainer className="max-h-100">
+        <Table ref={tableRef}>
+          <Table.ScrollContainer className="max-h-none overflow-visible">
             <Table.Content
               aria-label="Saldo per kode rekening"
               className=""

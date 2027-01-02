@@ -1,5 +1,6 @@
 import { rp } from "@/lib/api";
-import { DashboardResponse } from "@/type/dashboardType";
+import { DashboardResponse } from "@/type/sheetsType";
+// import { DashboardResponse } from "@/type/dashboardType";
 import { Card } from "@heroui/react";
 import React from "react";
 

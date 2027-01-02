@@ -1,5 +1,5 @@
 import { rp } from "@/lib/api";
-import { DashboardResponse } from "@/type/dashboardType";
+import { DashboardResponse } from "@/type/sheetsType";
 import { Card } from "@heroui/react";
 import {
   Bar,
@@ -29,8 +29,28 @@ const ChartPengadaanPengeluaran = ({
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="bulan" />
               <YAxis
-                tickFormatter={(v) => `${Math.round(v / 1e6)} jt`}
-                width={56}
+                domain={[0, "auto"]}
+                tickCount={10}
+                ticks={Array.from(
+                  {
+                    length:
+                      Math.ceil(
+                        Math.max(
+                          ...(data?.seri ?? []).map((item) =>
+                            Math.max(item.pengadaan, item.pengeluaran),
+                          ),
+                          0,
+                        ) / 500_000,
+                      ) + 1,
+                  },
+                  (_, i) => i * 500_000,
+                )}
+                tickFormatter={(value) => {
+                  if (value === 0) return "0";
+
+                  return `${value / 1_000_000} jt`;
+                }}
+                width={65}
               />
               <Tooltip formatter={(v: number) => `Rp ${rp(v)}`} />
               <Legend />
